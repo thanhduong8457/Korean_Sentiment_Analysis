@@ -1,0 +1,4 @@
+\section{Discussion and Limitations}
+The baseline and LSTM rows differ in training-set size and training budget, so their validation scores should not be interpreted as a causal comparison of algorithms. The pilot additionally uses a smaller validation sample. NSMC labels come from ratings rather than independent text annotation; apparent errors may include ambiguous or mismatched labels. Exact-text deduplication does not remove paraphrases or near duplicates.
+
+The full comparison uses identical training subset IDs and validation reviews for both neural models, then the same held-out test reviews. Pretraining remains a major difference between the systems. The negation and contrast flags are lexical cues, not independent human annotations; small groups support descriptive analysis only. Candidate errors require manual reading before drawing conclusions about why either model failed.

@@ -1,0 +1,4 @@
+\section{Introduction}
+Korean movie reviews are short and often contain informal spelling, repeated characters, and emoticons. We use NSMC~\cite{nsmc} to study whether model choice depends on the amount of labeled training data. The planned comparison is between a character-level LSTM~\cite{hochreiter1997lstm} trained from scratch and a pretrained Korean Transformer. A deterministic character n-gram baseline provides a check on the data and evaluation code.
+
+The same fixed train, validation, and test files support every model. The validation table identifies which models have completed training; the held-out table is populated only after a complete full run is frozen. This prevents quick checks or partial runs from being presented as a final comparison.

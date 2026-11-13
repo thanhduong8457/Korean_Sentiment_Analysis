@@ -1,0 +1,6 @@
+{
+  "epochs": 1,
+  "train_sizes": [500, 1000],
+  "seeds": [2028, 2029],
+  "device": "cpu"
+}

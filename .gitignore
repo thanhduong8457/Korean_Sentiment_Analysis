@@ -1,0 +1,27 @@
+.DS_Store
+.vscode/
+__pycache__/
+*.py[cod]
+
+# Recreated from the pinned NSMC submodule.
+Source/data/*.tsv
+
+# Training and evaluation outputs.
+Source/results/
+Source/data/*.pt
+Source/data/*learning_curve*.csv
+submission/RESULTS_PROVENANCE.md
+submission/export_status.json
+submission/tables/*.tex
+
+# Built paper and presentation artifacts.
+submission/main.pdf
+submission/main.aux
+submission/main.bbl
+submission/main.blg
+submission/main.fdb_latexmk
+submission/main.fls
+submission/main.log
+submission/main.out
+submission/main.synctex.gz
+submission/presentation_draft.pptx

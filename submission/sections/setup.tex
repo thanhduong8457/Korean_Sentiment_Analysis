@@ -1,0 +1,8 @@
+\section{Experimental Setup}
+NSMC contains 150,000 original training reviews and 50,000 original test reviews with binary labels derived from movie ratings: 0 for ratings 1--4 and 1 for ratings 9--10; ratings 5--8 were excluded by the corpus creators~\cite{nsmc}. These labels are a proxy for expressed sentiment and may disagree with the wording of a review.
+
+Our preprocessing removes empty text, exact duplicates, and texts with conflicting labels. It also excludes texts found in the original test source from the development pool. Seed 2027 produces disjoint, balanced files of 8,000 training, 2,000 validation, and 2,000 held-out test reviews. Models are selected on validation only. The quick run audits all three split files for counts, balance, and overlap, but uses no test labels for fitting, selection, or scoring.
+
+Accuracy and macro-F1 are reported on validation. The baseline uses all 8,000 training and 2,000 validation reviews. The LSTM pilot uses 1,000 training and 200 validation reviews; learning-curve runs use the full 2,000-review validation set. These different protocols are stated explicitly so their scores are not treated as a controlled model comparison.
+
+The full learning curve uses balanced nested subsets of 500, 1,000, 2,000, 4,000, and 8,000 reviews under five seeds (2028--2032). The Transformer uses the same subsets and validation reviews. An explicit final-evaluation command checks split and code hashes before scoring the held-out test once. Lexical negation and contrast flags are defined before test scoring; overlapping groups are descriptive and their sample counts are reported.
