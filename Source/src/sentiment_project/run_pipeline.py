@@ -46,7 +46,11 @@ def audit_splits():
         assert sum(row["label"] == "0" for row in group) == len(group) // 2
     assert len({row["document"] for group in rows.values() for row in group}) == 12000
     assert len({row["id"] for group in rows.values() for row in group}) == 12000
-    return {name: hashlib.sha256((SOURCE / "data" / f"{name}.tsv").read_bytes()).hexdigest() for name in rows}
+    hashes = {name: hashlib.sha256((SOURCE / "data" / f"{name}.tsv").read_bytes()).hexdigest() for name in rows}
+    manifest = json.loads((SOURCE / "data/dataset_manifest.json").read_text(encoding="utf-8"))
+    if any(manifest["splits"][name]["sha256"] != digest for name, digest in hashes.items()):
+        raise ValueError("Split files differ from dataset_manifest.json")
+    return hashes
 
 
 def ensure_splits():
@@ -55,6 +59,8 @@ def ensure_splits():
         raise FileNotFoundError("Only some fixed splits exist; restore the missing TSV files or remove all three before regeneration")
     if not any(present):
         prepare_data.main()
+    elif not (SOURCE / "data/dataset_manifest.json").is_file():
+        prepare_data.write_manifest()
 
 
 def resolve_device(requested):
@@ -86,6 +92,7 @@ def main(mode):
     run_dir = SOURCE / "results" / f"{mode}_{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
     run_dir.mkdir(parents=True)
     manifest = {"mode": mode, "config": config, "device": device, "split_sha256": split_hashes,
+                "dataset_manifest_sha256": hashlib.sha256((SOURCE / "data/dataset_manifest.json").read_bytes()).hexdigest(),
                 "torch": torch.__version__, "python": sys.version.split()[0], "status": "running",
                 "scope": "quick tests a synthetic Transformer; local and full fine-tune klue/bert-base; no held-out test evaluation"}
     manifest["code_sha256"] = {name: hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()

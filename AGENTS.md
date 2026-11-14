@@ -2,7 +2,7 @@
 
 ## Architecture & Project Layout
 
-`Source/src/sentiment_project/` contains split preparation, a character n-gram baseline, the LSTM, pretrained Transformer fine-tuning, subgroup tagging, final evaluation, demo, and paper export. `Source/tests/` holds `unittest` checks; `Source/configs/` defines quick, local, and full budgets; `Source/results/` holds isolated runs. `Source/data/` holds generated NSMC splits and the `nsmc/` submodule. `submission/` contains the LaTeX paper and presentation. Do not edit upstream NSMC files.
+`Source/src/sentiment_project/` contains split preparation, a character n-gram baseline, the LSTM, pretrained Transformer fine-tuning, subgroup tagging, final evaluation, demo, and paper export. `Source/tests/` holds `unittest` checks; `Source/configs/` defines quick, local, and full budgets; `Source/results/` holds isolated runs. `Source/data/` holds generated NSMC splits, `dataset_manifest.json`, and the `nsmc/` submodule. `submission/` contains the LaTeX paper and presentation. Do not edit upstream NSMC files.
 
 ## Dependencies & Commands
 
@@ -23,7 +23,7 @@ Use four spaces, `snake_case` functions and files, `UPPER_CASE` constants, and `
 
 ## Experiment Integrity
 
-Do not regenerate fixed splits during ordinary runs. Fit vocabularies and tokenizers only as their model protocol requires; select checkpoints on validation. Keep seed, row ID, split hash, code hash, and pretrained model revision in run provenance. Never treat the synthetic Transformer fixture as a research result. The final evaluator refuses incomplete runs or a repeat test pass. Manually annotate the 40 sampled errors; negation and contrast flags are lexical cues, and small subgroups support descriptive claims only. Report mean and standard deviation, confusion counts, and time on the same hardware.
+Do not regenerate fixed splits during ordinary runs. The pipeline checks their hashes against `Source/data/dataset_manifest.json`. Fit vocabularies and tokenizers only as their model protocol requires; select checkpoints on validation. Keep seed, row ID, split hash, code hash, and pretrained model revision in run provenance. Never treat the synthetic Transformer fixture as a research result. The final evaluator refuses incomplete runs or a repeat test pass. Manually annotate the 40 sampled errors; negation and contrast flags are lexical cues, and small subgroups support descriptive claims only. Report mean and standard deviation, confusion counts, and time on the same hardware.
 
 ## Commits & Pull Requests
 

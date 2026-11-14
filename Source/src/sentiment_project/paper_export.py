@@ -85,6 +85,7 @@ def export(run_dir):
     provenance = ["# Results provenance", "", f"Source run: `Source/results/{run_dir.name}/`", "",
                   f"Status: `{manifest['status']}`; mode: `{manifest['mode']}`; device: `{manifest['device']}`.",
                   f"Configuration: {config['epochs']} {epoch_label}; sizes {config['train_sizes']}; seeds {config['seeds']}.",
+                  f"Dataset manifest SHA-256: `{manifest['dataset_manifest_sha256']}`." if manifest.get("dataset_manifest_sha256") else "Dataset manifest hash was not recorded by this run.",
                   "The table comes from `baseline.json`, `pilot.json`, `lstm_learning_curve_runs.csv`, and `lstm_learning_curve_summary.csv` in that run.",
                   ("Full validation includes pretrained KLUE BERT; held-out test scoring is separate." if transformer_summary else
                    "Quick validation only; the Transformer unit test uses random synthetic weights and supplies no research score."), ""]

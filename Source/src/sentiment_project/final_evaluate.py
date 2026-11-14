@@ -32,6 +32,8 @@ def validate_full_run(run_dir):
     for name, expected in manifest["split_sha256"].items():
         if hashlib.sha256((SOURCE / "data" / f"{name}.tsv").read_bytes()).hexdigest() != expected:
             raise ValueError(f"{name} split changed after training")
+    if manifest.get("dataset_manifest_sha256") and hashlib.sha256((SOURCE / "data/dataset_manifest.json").read_bytes()).hexdigest() != manifest["dataset_manifest_sha256"]:
+        raise ValueError("Dataset manifest changed after training")
     for name, expected in manifest["code_sha256"].items():
         if hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"{name} changed after training; freeze a new run before testing")

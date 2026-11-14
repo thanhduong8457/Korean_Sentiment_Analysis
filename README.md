@@ -51,6 +51,8 @@ Run commands from this directory. Keep `Source/data/{train,validation,test}.tsv`
 
 `Source/data/nsmc/` is pinned to upstream commit `cc0670e872d4ac27bfe36c87456783004b39ef6c`. Once its gitlink is committed, a new Git checkout can initialize it with `git submodule update --init Source/data/nsmc`. If all three split TSVs are absent, `Source/run_everything.sh` calls `prepare_data.py`, which initializes the submodule or clones that pinned revision when project Git metadata is unavailable. A partial split set stops with an error rather than replacing existing files. Direct `PYTHONPATH=Source/src python3 -m sentiment_project.prepare_data` deliberately regenerates all three splits after ensuring NSMC is present. This requires Git and GitHub access only when the dataset checkout is missing.
 
+`Source/data/dataset_manifest.json` records the NSMC URL, license note, pinned revision, source-file hashes and usable row counts, preparation rules and seed, and each split's size, label counts, and SHA-256. Preparation writes it after the splits; an ordinary pipeline run creates it from existing splits if absent, without rewriting the TSVs. The runner checks split hashes against the manifest before training.
+
 The initial commit should track NSMC as a Git submodule. `.gitignore` excludes generated splits, checkpoints, run directories, and exported paper tables, so a fresh clone prepares the fixed splits on its first pipeline run.
 
 ```bash

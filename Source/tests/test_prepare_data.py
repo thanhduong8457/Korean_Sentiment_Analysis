@@ -2,11 +2,30 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+import json
+import shutil
 
 from sentiment_project import prepare_data, run_pipeline
 
 
 class DatasetSetupChecks(unittest.TestCase):
+    def test_manifest_records_current_sources_and_splits(self):
+        project = prepare_data.ROOT
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            data = root / "Source/data"
+            data.mkdir(parents=True)
+            (data / "nsmc").symlink_to(project / "Source/data/nsmc", target_is_directory=True)
+            for name in ("train", "validation", "test"):
+                shutil.copy2(project / "Source/data" / f"{name}.tsv", data)
+            with patch.object(prepare_data, "ROOT", root), \
+                 patch.object(prepare_data, "OUT", data), \
+                 patch.object(prepare_data, "MANIFEST", data / "dataset_manifest.json"):
+                manifest = prepare_data.write_manifest()
+            self.assertEqual(manifest["source"]["git_revision"], prepare_data.NSMC_REVISION)
+            self.assertEqual(manifest["splits"]["train"]["labels"], {"0": 4000, "1": 4000})
+            self.assertEqual(json.loads((data / "dataset_manifest.json").read_text()), manifest)
+
     def test_missing_dataset_is_cloned_at_frozen_revision(self):
         with tempfile.TemporaryDirectory() as directory, \
              patch.object(prepare_data, "ROOT", Path(directory)), \
