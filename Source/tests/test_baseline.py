@@ -1,6 +1,6 @@
 import unittest
 
-from sentiment_project.baseline import evaluate, features
+from sentiment_project.models.baseline import evaluate, features
 
 
 class BaselineTests(unittest.TestCase):

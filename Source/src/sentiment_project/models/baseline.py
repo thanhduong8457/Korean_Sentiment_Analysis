@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 
 
 def load(name):
@@ -55,7 +55,7 @@ def evaluate(rows, predict):
 
 def main():
     if sys.argv[1:] not in ([], ["--test"]):
-        raise SystemExit("Usage: python -m sentiment_project.baseline [--test]")
+        raise SystemExit("Usage: python -m sentiment_project.models.baseline [--test]")
     train = load("train")
     predict = fit(train)
     for name in (["test"] if sys.argv[1:] else ["validation"]):

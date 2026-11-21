@@ -4,7 +4,7 @@ from pathlib import Path
 
 from transformers import BertConfig, BertForSequenceClassification, BertTokenizerFast
 
-from sentiment_project.transformer import learning_curve, predict, train_once
+from sentiment_project.models.transformer import learning_curve, predict, train_once
 
 
 class TransformerChecks(unittest.TestCase):

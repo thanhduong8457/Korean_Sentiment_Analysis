@@ -10,6 +10,10 @@ from sentiment_project.run_pipeline import config_for
 
 
 class ConfigChecks(unittest.TestCase):
+    def test_frozen_code_paths_exist(self):
+        package = Path(run_pipeline.__file__).parent
+        self.assertTrue(all((package / name).is_file() for name in run_pipeline.FROZEN_FILES))
+
     def test_local_mode_has_small_pretrained_cpu_budget(self):
         config = config_for("local")
         self.assertEqual(config["device"], "cpu")

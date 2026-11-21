@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from sentiment_project.final_evaluate import record, validate_full_run
+from sentiment_project.evaluation.final_evaluate import record, validate_full_run
 
 
 class FinalEvaluationChecks(unittest.TestCase):
@@ -19,6 +19,14 @@ class FinalEvaluationChecks(unittest.TestCase):
                 "mode": "full", "status": "complete_validation_only", "transformer": {"pretrained": True},
                 "split_sha256": {}, "dataset_manifest_sha256": "0" * 64}), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Dataset manifest changed"):
+                validate_full_run(Path(directory))
+
+    def test_changed_nested_model_code_blocks_final_test(self):
+        with tempfile.TemporaryDirectory() as directory:
+            (Path(directory) / "manifest.json").write_text(json.dumps({
+                "mode": "full", "status": "complete_validation_only", "transformer": {"pretrained": True},
+                "split_sha256": {}, "code_sha256": {"models/lstm.py": "0" * 64}}), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "changed after training"):
                 validate_full_run(Path(directory))
 
     def test_confusion_counts(self):

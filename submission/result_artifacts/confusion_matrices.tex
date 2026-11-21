@@ -1,0 +1,24 @@
+\begin{figure}[t]
+\centering\footnotesize
+\textbf{NB: 8,000 reviews}\par\smallskip
+\begin{tabular}{lcc}
+ & Predicted negative & Predicted positive \\
+True negative & \cellcolor{blue!44}810 (81.0\%) & \cellcolor{blue!10}190 (19.0\%) \\
+True positive & \cellcolor{blue!9}174 (17.4\%) & \cellcolor{blue!45}826 (82.6\%) \\
+\end{tabular}\par\medskip
+\textbf{LSTM: 8,000 reviews, seed 2028}\par\smallskip
+\begin{tabular}{lcc}
+ & Predicted negative & Predicted positive \\
+True negative & \cellcolor{blue!42}779 (77.9\%) & \cellcolor{blue!12}221 (22.1\%) \\
+True positive & \cellcolor{blue!12}231 (23.1\%) & \cellcolor{blue!42}769 (76.9\%) \\
+\end{tabular}\par\medskip
+\textbf{BERT: 500 reviews, seed 2028}\par\smallskip
+\begin{tabular}{lcc}
+ & Predicted negative & Predicted positive \\
+True negative & \cellcolor{blue!47}869 (86.9\%) & \cellcolor{blue!7}131 (13.1\%) \\
+True positive & \cellcolor{blue!14}256 (25.6\%) & \cellcolor{blue!40}744 (74.4\%) \\
+\end{tabular}\par\medskip
+\caption{Validation confusion matrices. Counts and row percentages are shown; darker cells indicate larger percentages. Neural panels use the first predefined seed, not the best seed. Protocols differ; all seed-level counts appear in Table~\ref{tab:confusion}.}
+\label{fig:confusion}
+\Description{Three two-by-two validation confusion matrices show the baseline and seed 2028 for the 8000-review LSTM and 500-review local BERT. Exact counts and row percentages appear in each cell.}
+\end{figure}

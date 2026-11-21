@@ -5,8 +5,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from sentiment_project import paper_export
-from sentiment_project.paper_export import export
+from sentiment_project.reporting import paper_export
+from sentiment_project.reporting.paper_export import export
 
 
 class PaperExportTests(unittest.TestCase):

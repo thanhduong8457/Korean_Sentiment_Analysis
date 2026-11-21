@@ -1,0 +1,18 @@
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=4.6cm,xmode=log,log basis x=2,
+xtick={500,1000,2000,4000,8000},xticklabels={500,1000,2000,4000,8000},
+tick label style={font=\scriptsize},label style={font=\small},
+xlabel={Labeled training reviews},ylabel={Training time (seconds)},grid=major]
+\addplot+[blue,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {
+(500,9.5400) +- (0,0.9762)
+(1000,15.7000) +- (0,1.2689)
+(2000,27.4000) +- (0,2.7276)
+(4000,51.5200) +- (0,6.9143)
+(8000,100.0200) +- (0,11.5177)
+};\end{axis}\end{tikzpicture}
+\caption{Recorded LSTM training time for the full 20-epoch budget, including validation, versus training-set size (five-seed mean and sample SD). This is a runtime curve, not a loss-versus-epoch history.}
+\label{fig:runtime}
+\Description{Mean recorded LSTM training time increases from approximately 10 seconds at 500 reviews to 101 seconds at 8000 reviews, with error bars across five seeds.}
+\end{figure}

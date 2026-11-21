@@ -14,7 +14,7 @@ from torch.utils.data import DataLoader
 from .baseline import load
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 CHECKPOINT = ROOT / "data" / "lstm_pilot.pt"
 SEED = 2028
 PAD, UNK = 0, 1

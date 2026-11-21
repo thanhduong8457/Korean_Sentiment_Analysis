@@ -5,7 +5,8 @@ from unittest.mock import patch
 import json
 import shutil
 
-from sentiment_project import prepare_data, run_pipeline
+from sentiment_project import run_pipeline
+from sentiment_project.data import prepare_data
 
 
 class DatasetSetupChecks(unittest.TestCase):
@@ -23,6 +24,7 @@ class DatasetSetupChecks(unittest.TestCase):
                  patch.object(prepare_data, "MANIFEST", data / "dataset_manifest.json"):
                 manifest = prepare_data.write_manifest()
             self.assertEqual(manifest["source"]["git_revision"], prepare_data.NSMC_REVISION)
+            self.assertEqual(manifest["preparation"]["script"], "Source/src/sentiment_project/data/prepare_data.py")
             self.assertEqual(manifest["splits"]["train"]["labels"], {"0": 4000, "1": 4000})
             self.assertEqual(json.loads((data / "dataset_manifest.json").read_text()), manifest)
 

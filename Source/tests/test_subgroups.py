@@ -1,6 +1,6 @@
 import unittest
 
-from sentiment_project.subgroups import flags, groups
+from sentiment_project.evaluation.subgroups import flags, groups
 
 
 class SubgroupChecks(unittest.TestCase):

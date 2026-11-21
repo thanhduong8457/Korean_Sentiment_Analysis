@@ -11,11 +11,15 @@ from pathlib import Path
 
 import torch
 
-from . import baseline, learning_curve, lstm, paper_export, prepare_data, transformer
+from .data import prepare_data
+from .evaluation import learning_curve
+from .models import baseline, lstm, transformer
+from .reporting import paper_export
 
 
 SOURCE = Path(__file__).resolve().parents[2]
-FROZEN_FILES = ("baseline.py", "learning_curve.py", "lstm.py", "transformer.py", "subgroups.py")
+FROZEN_FILES = ("models/baseline.py", "evaluation/learning_curve.py", "models/lstm.py",
+                "models/transformer.py", "evaluation/subgroups.py")
 
 
 def config_for(mode):

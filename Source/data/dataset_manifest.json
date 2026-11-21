@@ -35,8 +35,8 @@
     }
   },
   "preparation": {
-    "script": "Source/src/sentiment_project/prepare_data.py",
-    "script_sha256": "85fbc96932d4ee50f44d1a236e34424ec62ce8f97ee23c38707c29fc5a0d86d1",
+    "script": "Source/src/sentiment_project/data/prepare_data.py",
+    "script_sha256": "334d0c92a92934d30d10ed7c7da1bdd344371693d86effc0b46febfdb698b1ed",
     "seed": 2027,
     "rules": [
       "drop empty or invalid-label reviews",

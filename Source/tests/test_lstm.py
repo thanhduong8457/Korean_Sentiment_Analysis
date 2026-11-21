@@ -5,9 +5,9 @@ import os
 
 import torch
 
-from sentiment_project.baseline import load
-from sentiment_project.learning_curve import nested_subsets
-from sentiment_project.lstm import CHECKPOINT, PAD, UNK, build_vocab, collate, encode, load_checkpoint, scores
+from sentiment_project.models.baseline import load
+from sentiment_project.evaluation.learning_curve import nested_subsets
+from sentiment_project.models.lstm import CHECKPOINT, PAD, UNK, build_vocab, collate, encode, load_checkpoint, scores
 
 
 class LSTMChecks(unittest.TestCase):

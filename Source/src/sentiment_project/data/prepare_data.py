@@ -9,7 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 
 
-ROOT = Path(__file__).resolve().parents[3]
+ROOT = Path(__file__).resolve().parents[4]
 OUT = ROOT / "Source" / "data"
 SEED = 2027
 NSMC_URL = "https://github.com/e9t/nsmc.git"
@@ -106,7 +106,7 @@ def write_manifest():
                       for name, rows in source.items()},
         },
         "preparation": {
-            "script": "Source/src/sentiment_project/prepare_data.py",
+            "script": "Source/src/sentiment_project/data/prepare_data.py",
             "script_sha256": file_record(Path(__file__))["sha256"],
             "seed": SEED,
             "rules": ["drop empty or invalid-label reviews", "exclude conflicting labels",

@@ -10,11 +10,11 @@ import torch
 from torch import nn
 from torch.utils.data import DataLoader
 
-from .baseline import load
-from .lstm import BATCH_SIZE, EPOCHS, SentimentLSTM, build_vocab, collate, evaluate
+from ..models.baseline import load
+from ..models.lstm import BATCH_SIZE, EPOCHS, SentimentLSTM, build_vocab, collate, evaluate
 
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[3]
 SIZES = (500, 1000, 2000, 4000, 8000)
 SEEDS = (2028, 2029, 2030, 2031, 2032)
 RUNS = ROOT / "data/lstm_learning_curve_runs.csv"

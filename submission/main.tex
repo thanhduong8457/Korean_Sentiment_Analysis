@@ -1,5 +1,8 @@
-\documentclass[sigconf,nonacm]{acmart}
+\documentclass[sigconf,nonacm,balance=false]{acmart}
 \usepackage{booktabs}
+\usepackage{pgfplots}
+\usepackage{colortbl}
+\pgfplotsset{compat=1.18}
 \setlength{\emergencystretch}{1.5em}
 \settopmatter{printacmref=false}
 \setcopyright{none}
@@ -19,4 +22,7 @@
 \input{sections/conclusion}
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
+\appendix
+\section{Individual LSTM Runs}
+\input{tables/seed_results}
 \end{document}

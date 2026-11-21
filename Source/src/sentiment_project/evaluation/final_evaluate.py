@@ -14,10 +14,12 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from . import baseline, lstm, paper_export, subgroups, transformer
+from ..models import baseline, lstm, transformer
+from ..reporting import paper_export
+from . import subgroups
 
 
-SOURCE = Path(__file__).resolve().parents[2]
+SOURCE = Path(__file__).resolve().parents[3]
 
 
 def read_csv(path):
@@ -35,7 +37,7 @@ def validate_full_run(run_dir):
     if manifest.get("dataset_manifest_sha256") and hashlib.sha256((SOURCE / "data/dataset_manifest.json").read_bytes()).hexdigest() != manifest["dataset_manifest_sha256"]:
         raise ValueError("Dataset manifest changed after training")
     for name, expected in manifest["code_sha256"].items():
-        if hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest() != expected:
+        if hashlib.sha256((Path(__file__).parents[1] / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"{name} changed after training; freeze a new run before testing")
     seeds = manifest["config"]["seeds"]
     size = max(manifest["config"]["train_sizes"])
@@ -171,5 +173,5 @@ def main(run_dir):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python -m sentiment_project.final_evaluate Source/results/<completed-full-run>")
+        raise SystemExit("Usage: python -m sentiment_project.evaluation.final_evaluate Source/results/<completed-full-run>")
     main(sys.argv[1])

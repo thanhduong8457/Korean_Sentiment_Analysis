@@ -25,4 +25,4 @@ Define lexical cue flags, give reviewed examples, and show each subgroup's sampl
 Read the 40 selected error candidates and annotate failure type, ambiguous wording, and possible label mismatch. Present a few short, anonymized contextual examples. **Pending manual annotation.**
 
 ## 9. Demo and conclusion
-Run `python -m sentiment_project.demo <full-run> '연기는 좋았지만 이야기는 별로였어요'` with `PYTHONPATH=Source/src`. Conclude from the actual full-run measurements, including the cost of pretraining and inference; do not infer a winner from quick mode.
+Plan a short prediction demo using the saved full-run checkpoints; the demo CLI is not currently in this checkout. Conclude from the actual full-run measurements, including the cost of pretraining and inference; do not infer a winner from quick mode.

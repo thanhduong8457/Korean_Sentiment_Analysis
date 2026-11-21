@@ -1,6 +1,6 @@
 # Korean Sentiment Analysis Term Project
 
-Project layout: `Source/src/sentiment_project/` contains experiment code, `Source/tests/` contains unit tests, and `Source/data/` holds generated splits and the NSMC submodule at `Source/data/nsmc/`. The proposal and LaTeX paper are in `submission/`. Run the commands below from this project root with `PYTHONPATH=Source/src`.
+Project layout: `Source/src/sentiment_project/` groups data preparation, models, evaluation, reporting, and the pipeline; `Source/tests/` contains unit tests. `Source/data/` holds generated splits and the NSMC submodule, while `submission/` holds the proposal and LaTeX paper. See [Source/README.md](Source/README.md) for the module map. Run the commands below from this project root with `PYTHONPATH=Source/src`.
 
 Ask your own question, and answer it by combining the techniques you learned in this course
 Topic proposal template (Word format):
@@ -49,11 +49,11 @@ Run commands from this directory. Keep `Source/data/{train,validation,test}.tsv`
 
 ### NSMC checkout and split preparation
 
-`Source/data/nsmc/` is pinned to upstream commit `cc0670e872d4ac27bfe36c87456783004b39ef6c`. Once its gitlink is committed, a new Git checkout can initialize it with `git submodule update --init Source/data/nsmc`. If all three split TSVs are absent, `Source/run_everything.sh` calls `prepare_data.py`, which initializes the submodule or clones that pinned revision when project Git metadata is unavailable. A partial split set stops with an error rather than replacing existing files. Direct `PYTHONPATH=Source/src python3 -m sentiment_project.prepare_data` deliberately regenerates all three splits after ensuring NSMC is present. This requires Git and GitHub access only when the dataset checkout is missing.
+`Source/data/nsmc/` is pinned to upstream commit `cc0670e872d4ac27bfe36c87456783004b39ef6c`. A new Git checkout can initialize it with `git submodule update --init Source/data/nsmc`. If all three split TSVs are absent, `Source/run_everything.sh` calls `data.prepare_data`, which initializes the submodule or clones that pinned revision when project Git metadata is unavailable. A partial split set stops with an error rather than replacing existing files. Direct `PYTHONPATH=Source/src python3 -m sentiment_project.data.prepare_data` deliberately regenerates all three splits after ensuring NSMC is present. This requires Git and GitHub access only when the dataset checkout is missing.
 
 `Source/data/dataset_manifest.json` records the NSMC URL, license note, pinned revision, source-file hashes and usable row counts, preparation rules and seed, and each split's size, label counts, and SHA-256. Preparation writes it after the splits; an ordinary pipeline run creates it from existing splits if absent, without rewriting the TSVs. The runner checks split hashes against the manifest before training.
 
-The initial commit should track NSMC as a Git submodule. `.gitignore` excludes generated splits, checkpoints, run directories, and exported paper tables, so a fresh clone prepares the fixed splits on its first pipeline run.
+The Git repository tracks NSMC as a submodule. `.gitignore` excludes generated splits, checkpoints, run directories, and exported paper tables, so a fresh clone prepares the fixed splits on its first pipeline run.
 
 ```bash
 conda activate LSTM
@@ -72,8 +72,7 @@ Full mode trains the LSTM for 20 epochs and fine-tunes pretrained `klue/bert-bas
 After checking the full manifest says `complete_validation_only` and freezing the settings, score the held-out split once:
 
 ```bash
-PYTHONPATH=Source/src python -m sentiment_project.final_evaluate Source/results/<full-run>
-PYTHONPATH=Source/src python -m sentiment_project.demo Source/results/<full-run> '연기는 좋았지만 이야기는 별로였어요'
+PYTHONPATH=Source/src python -m sentiment_project.evaluation.final_evaluate Source/results/<full-run>
 bash submission/scripts/build.sh
 ```
 
@@ -81,6 +80,6 @@ bash submission/scripts/build.sh
 
 ## Data and model details
 
-`prepare_data.py` (run only if deliberately regenerating the frozen splits) removes empty reviews, conflicting labels, and exact cross-split duplicates; seed 2027 yields balanced 8,000/2,000/2,000 files. NSMC labels 0/1 derive from negative/positive ratings. Rating-derived labels can disagree with the text. The standard-library baseline is a character n-gram Naive Bayes classifier. The LSTM uses train-only character vocabulary, 32-dimensional learned embeddings, a 64-unit hidden state, and validation macro-F1 checkpoint selection. The Transformer uses its own tokenizer and pretrained Korean encoder. Compare complete systems, including the advantage and cost of pretraining.
+`data/prepare_data.py` (run only if deliberately regenerating the frozen splits) removes empty reviews, conflicting labels, and exact cross-split duplicates; seed 2027 yields balanced 8,000/2,000/2,000 files. NSMC labels 0/1 derive from negative/positive ratings. Rating-derived labels can disagree with the text. The standard-library baseline is a character n-gram Naive Bayes classifier. The LSTM uses train-only character vocabulary, 32-dimensional learned embeddings, a 64-unit hidden state, and validation macro-F1 checkpoint selection. The Transformer uses its own tokenizer and pretrained Korean encoder. Compare complete systems, including the advantage and cost of pretraining.
 
 Run focused tests with `PYTHONPATH=Source/src python -m unittest discover -s Source/tests -v`. Python uses four-space indentation and `snake_case`; no formatter or linter is configured.

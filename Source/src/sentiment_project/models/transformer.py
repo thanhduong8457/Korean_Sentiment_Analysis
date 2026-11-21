@@ -11,7 +11,7 @@ from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
 from .baseline import load
-from .learning_curve import nested_subsets
+from ..evaluation.learning_curve import nested_subsets
 from .lstm import scores
 
 

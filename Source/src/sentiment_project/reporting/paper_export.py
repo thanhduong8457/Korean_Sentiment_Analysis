@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 
-SOURCE = Path(__file__).resolve().parents[2]
+SOURCE = Path(__file__).resolve().parents[3]
 SUBMISSION = SOURCE.parent / "submission"
 
 
@@ -134,5 +134,5 @@ def export(run_dir):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        raise SystemExit("Usage: python -m sentiment_project.paper_export Source/results/<run-id>")
+        raise SystemExit("Usage: python -m sentiment_project.reporting.paper_export Source/results/<run-id>")
     export(sys.argv[1])

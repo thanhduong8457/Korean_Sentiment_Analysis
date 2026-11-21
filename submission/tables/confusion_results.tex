@@ -1,0 +1,22 @@
+\begin{table}[t]
+\caption{Validation confusion counts for every saved main-run checkpoint. Rows are true classes and columns are predictions: TN/FP for negative, FN/TP for positive. Every row evaluates the same 1,000 negative and 1,000 positive reviews. E denotes epoch budget.}
+\label{tab:confusion}
+\centering\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrlrrrr}
+\toprule
+Model & $n$ & E & Seed & TN & FP & FN & TP \\
+\midrule
+NB & 8000 & -- & -- & 810 & 190 & 174 & 826 \\
+LSTM & 8000 & 20 & 2028 & 779 & 221 & 231 & 769 \\
+LSTM & 8000 & 20 & 2029 & 791 & 209 & 240 & 760 \\
+LSTM & 8000 & 20 & 2030 & 793 & 207 & 219 & 781 \\
+LSTM & 8000 & 20 & 2031 & 735 & 265 & 216 & 784 \\
+LSTM & 8000 & 20 & 2032 & 754 & 246 & 222 & 778 \\
+LSTM & 500 & 1 & 2028 & 815 & 185 & 627 & 373 \\
+LSTM & 500 & 1 & 2029 & 416 & 584 & 281 & 719 \\
+BERT & 500 & 1 & 2028 & 869 & 131 & 256 & 744 \\
+BERT & 500 & 1 & 2029 & 826 & 174 & 158 & 842 \\
+\bottomrule
+\end{tabular}
+\end{table}
