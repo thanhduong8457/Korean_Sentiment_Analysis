@@ -39,9 +39,9 @@ def export(run_dir):
             if abs(statistics.mean(values) - float(row[f"mean_{metric}"])) > 0.0001 or abs(statistics.stdev(values) - float(row[f"sd_{metric}"])) > 0.0001:
                 raise ValueError(f"Learning-curve summary disagrees with runs for {row['train_size']}")
     transformer_summary = []
-    if manifest["mode"] in ("local", "full"):
+    if manifest["mode"] == "full" or manifest.get("transformer", {}).get("pretrained"):
         if not manifest.get("transformer", {}).get("pretrained"):
-            raise ValueError("Full run lacks pretrained Transformer results")
+            raise ValueError("Run lacks pretrained Transformer results")
         with (run_dir / "transformer_runs.csv").open(encoding="utf-8", newline="") as file:
             transformer_runs = list(csv.DictReader(file))
         with (run_dir / "transformer_summary.csv").open(encoding="utf-8", newline="") as file:
@@ -87,8 +87,8 @@ def export(run_dir):
                   f"Configuration: {config['epochs']} {epoch_label}; sizes {config['train_sizes']}; seeds {config['seeds']}.",
                   f"Dataset manifest SHA-256: `{manifest['dataset_manifest_sha256']}`." if manifest.get("dataset_manifest_sha256") else "Dataset manifest hash was not recorded by this run.",
                   "The table comes from `baseline.json`, `pilot.json`, `lstm_learning_curve_runs.csv`, and `lstm_learning_curve_summary.csv` in that run.",
-                  ("Full validation includes pretrained KLUE BERT; held-out test scoring is separate." if transformer_summary else
-                   "Quick validation only; the Transformer unit test uses random synthetic weights and supplies no research score."), ""]
+                  ("Validation includes pretrained KLUE BERT; held-out test scoring is separate." if transformer_summary else
+                   "Legacy quick validation only; its Transformer unit test uses random synthetic weights and supplies no research score."), ""]
     final_dir = run_dir / "final_test"
     final_manifest = final_dir / "manifest.json"
     if final_manifest.exists() and json.loads(final_manifest.read_text(encoding="utf-8")).get("status") == "complete":

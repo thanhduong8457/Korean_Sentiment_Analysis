@@ -2,7 +2,7 @@
 
 `main.tex` is the project paper. Its validation and test tables are generated from completed run artifacts; quick-mode tables are explicitly interim. `RESULTS_PROVENANCE.md` records the source run and split hashes. `presentation.md` is a slide-by-slide presentation draft with explicit pending results.
 
-From the project root, after `MODE=quick` or `MODE=full` completes:
+From the project root, `csh scripts/run_all.csh quick` or `csh scripts/run_all.csh full` exports the completed validation run automatically. To export an existing completed run manually:
 
 ```bash
 PYTHONPATH=Source/src python -m sentiment_project.reporting.paper_export Source/results/<run-id>

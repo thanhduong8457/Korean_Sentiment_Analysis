@@ -1,6 +1,6 @@
 # Korean Sentiment Analysis Term Project
 
-Project layout: `Source/src/sentiment_project/` groups data preparation, models, evaluation, reporting, and the pipeline; `Source/tests/` contains unit tests. `Source/data/` holds generated splits and the NSMC submodule, while `submission/` holds the proposal and LaTeX paper. See [Source/README.md](Source/README.md) for the module map. Run the commands below from this project root with `PYTHONPATH=Source/src`.
+Project layout: `Source/src/sentiment_project/` groups data preparation, models, evaluation, reporting, and the pipeline; `Source/tests/` contains unit tests. `Source/data/` holds generated splits and the NSMC submodule, while `submission/` holds the proposal and LaTeX paper. `scripts/` contains C-shell entry points. See [Source/README.md](Source/README.md) for the module map.
 
 Ask your own question, and answer it by combining the techniques you learned in this course
 Topic proposal template (Word format):
@@ -55,17 +55,17 @@ Run commands from this directory. Keep `Source/data/{train,validation,test}.tsv`
 
 The Git repository tracks NSMC as a submodule. `.gitignore` excludes generated splits, checkpoints, run directories, and exported paper tables, so a fresh clone prepares the fixed splits on its first pipeline run.
 
-```bash
-conda activate LSTM
-MODE=quick bash Source/run_everything.sh
-MODE=local bash Source/run_everything.sh
+```sh
+csh scripts/run_all.csh quick
 # On the Hugging Face-enabled machine, with the same project and fixed TSV files:
-MODE=full bash Source/run_everything.sh
+csh scripts/run_all.csh full
 ```
 
-Quick mode uses CPU, one LSTM epoch, two seeds, and 500/1,000-review subsets. It audits splits, runs the baseline and LSTM, executes the unit tests, and exports an interim validation table. Its Transformer test uses a tiny randomly initialized local fixture solely to verify code paths. These scores do not answer the research question.
+`run_all.csh` checks access to pretrained `klue/bert-base`, then runs `baseline.csh`, `lstm.csh`, and `transformer.csh` in order. It stops on the first failure and exports the completed run's validation table to `submission/tables/validation_results.tex` with provenance in `submission/RESULTS_PROVENANCE.md`. It does not compile the PDF or score the held-out test set. Each model script accepts `quick` or `full`, for example `csh scripts/lstm.csh quick`; standalone runs get their own directory and do not export a paper table. Pass `--device cpu|auto|cuda|mps` after the mode to override the configured device. A shared `SENTIMENT_RUN_DIR` lets separate invocations write to the same run; run the stages in order before exporting.
 
-Local mode is a small **real pretrained** CPU check for this Mac: one epoch, 500 training reviews, two seeds, batch size 4, and 96-token truncation. It saves LSTM and Transformer checkpoints and validation scores, but is not the final comparison and cannot open the held-out test gate. The M3 Pro has 18 GB memory and enough free disk for this budget; PyTorch in the current environment reports MPS unavailable, so this mode forces CPU. **At present the model is not cached and this environment cannot resolve `huggingface.co`; restore Hugging Face access before using local mode.** The runner checks model metadata, tokenizer, and weights before training.
+`scripts/setup.csh` resolves the project root and sets `PYTHONPATH`, `DATA_DIR`, `RESULTS_DIR`, `CHECKPOINT_DIR`, `LOG_DIR`, `SENTIMENT_RUN_DIR`, `SENTIMENT_DEVICE`, and `OMP_NUM_THREADS`. It uses `PYTHON` when supplied, otherwise the local `LSTM` Conda environment's Python when present, otherwise `python`. Set `PYTHON` to the desired environment's interpreter on another machine. The commands also work when invoked from `scripts/`.
+
+Quick mode uses CPU, one LSTM epoch, two seeds, and 500/1,000-review subsets. It audits splits, runs the baseline and LSTM, executes the unit tests, then fine-tunes real pretrained `klue/bert-base` for one epoch on the same subsets with batch size 4 and 96-token truncation. It saves LSTM and Transformer checkpoints and exports an interim validation table. The synthetic Transformer unit test still checks code paths, but its random weights supply no research result. Quick scores do not complete the full comparison or open the held-out test gate. The runner checks Hugging Face model metadata, tokenizer, and weights before training; access to `klue/bert-base` is required.
 
 Full mode trains the LSTM for 20 epochs and fine-tunes pretrained `klue/bert-base` for three epochs on balanced nested sizes 500, 1,000, 2,000, 4,000, and 8,000 under seeds 2028–2032. Both use the same fixed 2,000-review validation set. It records the resolved Hugging Face revision, split and code hashes, checkpoints, per-run CSVs, and a generated paper table in `Source/results/full_<timestamp>/`. Expect 25 runs per neural model, substantial compute, and several gigabytes for model cache and checkpoints. The full runner never scores the held-out test.
 

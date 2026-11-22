@@ -2,15 +2,14 @@
 
 ## Architecture & Project Layout
 
-`Source/src/sentiment_project/` groups `data/` (NSMC preparation), `models/` (baseline, LSTM, Transformer), `evaluation/` (learning curve, subgroups, held-out scoring), `reporting/` (paper export), and `run_pipeline.py` (orchestration). `Source/tests/` holds `unittest` checks; `Source/configs/` defines quick, local, and full budgets; `Source/results/` holds isolated runs. `Source/data/` holds generated NSMC splits, `dataset_manifest.json`, and the `nsmc/` submodule. `submission/` contains the LaTeX paper and presentation. Do not edit upstream NSMC files.
+`Source/src/sentiment_project/` groups `data/` (NSMC preparation), `models/` (baseline, LSTM, Transformer), `evaluation/` (learning curve, subgroups, held-out scoring), `reporting/` (paper export), and `run_pipeline.py` (orchestration). `Source/tests/` holds `unittest` checks; `Source/configs/` defines quick and full budgets; `Source/results/` holds isolated runs. `Source/data/` holds generated NSMC splits, `dataset_manifest.json`, and the `nsmc/` submodule. `submission/` contains the LaTeX paper and presentation. Do not edit upstream NSMC files.
 
 ## Dependencies & Commands
 
 Run from the project root. Use `PYTHONPATH=Source/src` for direct Python modules. The local `LSTM` Conda environment has PyTorch, Transformers, Tokenizers, and Hugging Face Hub. On the remote machine, install a PyTorch build for its accelerator and enable Hugging Face access to `klue/bert-base`.
 
-- `MODE=quick bash Source/run_everything.sh`: audit splits, run baseline/LSTM validation and unit tests, then export an interim paper table. The Transformer test uses synthetic random weights only.
+- `MODE=quick bash Source/run_everything.sh`: audit splits, run baseline/LSTM validation and unit tests, fine-tune pretrained `klue/bert-base` on the 500/1,000-review subsets, then export an interim paper table. Hugging Face access is required.
 - `PYTHONPATH=Source/src python3 -m sentiment_project.data.prepare_data`: initialize the pinned NSMC checkout if missing, then regenerate all three splits intentionally. A pipeline run calls this only when all splits are absent.
-- `MODE=local bash Source/run_everything.sh`: fine-tune real `klue/bert-base` with a small CPU budget on this Mac after restoring Hugging Face access; validation only.
 - `MODE=full bash Source/run_everything.sh`: train 25 LSTM and 25 pretrained Transformer configurations, save full-size checkpoints, and export validation results. Run on the stronger machine.
 - `PYTHONPATH=Source/src python -m sentiment_project.evaluation.final_evaluate Source/results/<full-run>`: after freezing settings, score held-out test once and export final paper tables.
 - `bash submission/scripts/build.sh`: compile the paper PDF.

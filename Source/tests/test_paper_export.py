@@ -63,6 +63,12 @@ class PaperExportTests(unittest.TestCase):
                 export(run)
             self.assertIn("KLUE BERT", (submission / "tables/validation_results.tex").read_text())
             self.assertIn("Held-out test", (submission / "tables/test_results.tex").read_text())
+            manifest = json.loads((run / "manifest.json").read_text())
+            manifest["mode"] = "quick"
+            (run / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with patch.object(paper_export, "SUBMISSION", submission):
+                export(run)
+            self.assertIn("KLUE BERT", (submission / "tables/validation_results.tex").read_text())
 
 
 if __name__ == "__main__":

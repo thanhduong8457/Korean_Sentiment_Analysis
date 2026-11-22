@@ -2,6 +2,8 @@
 .vscode/
 __pycache__/
 *.py[cod]
+.codex-pptx-build/*
+~$*
 
 # Recreated from the pinned NSMC submodule.
 Source/data/*.tsv
