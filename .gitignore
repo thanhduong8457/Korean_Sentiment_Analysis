@@ -1,5 +1,7 @@
 .DS_Store
 .vscode/
+.venv/
+.sentiment-env/
 __pycache__/
 *.py[cod]
 .codex-pptx-build/*

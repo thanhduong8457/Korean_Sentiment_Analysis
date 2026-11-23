@@ -45,7 +45,19 @@ Suggested extension: train both models at several training-set sizes, evaluate e
 
 ## Reproducible workflow
 
-Run commands from this directory. Keep `Source/data/{train,validation,test}.tsv` unchanged; the runner checks their counts, balance, and SHA-256 hashes. Python dependencies are PyTorch, Transformers, Hugging Face Hub, and Tokenizers. The local `LSTM` Conda environment has these packages. On the other machine, install a PyTorch build suited to its accelerator, then install the remaining packages and verify Hugging Face access to `klue/bert-base`.
+Run commands from this directory. Keep `Source/data/{train,validation,test}.tsv` unchanged; the runner checks their counts, balance, and SHA-256 hashes. Python dependencies are PyTorch, Transformers, Hugging Face Hub, and Tokenizers. Use the portable setup below to install a PyTorch build suited to the machine's accelerator and verify Hugging Face access to `klue/bert-base`.
+
+### Portable setup (macOS and Linux/WSL)
+
+The Bash setup creates an ignored project-local environment (using standard `venv`, or Conda when the OS Python lacks `venv`). It installs CUDA-enabled PyTorch on an NVIDIA Linux/WSL host, Apple-compatible PyTorch on macOS, and CPU PyTorch on Linux without NVIDIA. Override `PYTHON_BOOTSTRAP` if `python3` is not the interpreter to use.
+
+```bash
+bash scripts/setup_env.sh
+bash scripts/run_all.sh quick
+bash scripts/run_all.sh full
+```
+
+The runner selects CUDA first, then Apple MPS, then CPU when full mode uses `device: auto`. On CUDA, Transformer training and evaluation use automatic mixed precision, Tensor Core-friendly padding, and all detected logical CPU threads unless `OMP_NUM_THREADS` is set. The run manifest records the resolved device, accelerator, memory, CUDA runtime, and thread count. To force a backend, pass `--device cuda`, `--device mps`, or `--device cpu` to `scripts/run_all.sh`.
 
 ### NSMC checkout and split preparation
 
@@ -63,7 +75,7 @@ csh scripts/run_all.csh full
 
 `run_all.csh` checks access to pretrained `klue/bert-base`, then runs `baseline.csh`, `lstm.csh`, and `transformer.csh` in order. It stops on the first failure and exports the completed run's validation table to `submission/tables/validation_results.tex` with provenance in `submission/RESULTS_PROVENANCE.md`. It does not compile the PDF or score the held-out test set. Each model script accepts `quick` or `full`, for example `csh scripts/lstm.csh quick`; standalone runs get their own directory and do not export a paper table. Pass `--device cpu|auto|cuda|mps` after the mode to override the configured device. A shared `SENTIMENT_RUN_DIR` lets separate invocations write to the same run; run the stages in order before exporting.
 
-`scripts/setup.csh` resolves the project root and sets `PYTHONPATH`, `DATA_DIR`, `RESULTS_DIR`, `CHECKPOINT_DIR`, `LOG_DIR`, `SENTIMENT_RUN_DIR`, `SENTIMENT_DEVICE`, and `OMP_NUM_THREADS`. It uses `PYTHON` when supplied, otherwise the local `LSTM` Conda environment's Python when present, otherwise `python`. Set `PYTHON` to the desired environment's interpreter on another machine. The commands also work when invoked from `scripts/`.
+`scripts/run_all.sh` and `Source/run_everything.sh` are the portable entry points. The legacy C-shell scripts remain available for an existing macOS setup with `csh`. Set `PYTHON` to override the selected interpreter or `OMP_NUM_THREADS` to cap CPU use.
 
 Quick mode uses CPU, one LSTM epoch, two seeds, and 500/1,000-review subsets. It audits splits, runs the baseline and LSTM, executes the unit tests, then fine-tunes real pretrained `klue/bert-base` for one epoch on the same subsets with batch size 4 and 96-token truncation. It saves LSTM and Transformer checkpoints and exports an interim validation table. The synthetic Transformer unit test still checks code paths, but its random weights supply no research result. Quick scores do not complete the full comparison or open the held-out test gate. The runner checks Hugging Face model metadata, tokenizer, and weights before training; access to `klue/bert-base` is required.
 

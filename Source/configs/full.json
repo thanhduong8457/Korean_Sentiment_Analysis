@@ -7,5 +7,6 @@
   "transformer_epochs": 3,
   "transformer_batch_size": 16,
   "transformer_learning_rate": 0.00002,
-  "transformer_max_length": 192
+  "transformer_max_length": 192,
+  "mixed_precision": "auto"
 }

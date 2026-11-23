@@ -39,6 +39,7 @@ class ConfigChecks(unittest.TestCase):
         config = config_for("quick")
         self.assertEqual(config["device"], "cpu")
         self.assertEqual(config["transformer_model"], "klue/bert-base")
+        self.assertEqual(config["mixed_precision"], "auto")
         self.assertEqual(config["train_sizes"], [500, 1000])
         self.assertEqual(len(config["seeds"]), 2)
         with self.assertRaisesRegex(ValueError, "quick or full"):

@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import subprocess
 import sys
 from datetime import datetime, timezone
@@ -38,7 +39,8 @@ def config_for(mode):
                                 and isinstance(config.get("transformer_epochs"), int) and config["transformer_epochs"] > 0
                                 and isinstance(config.get("transformer_batch_size"), int) and config["transformer_batch_size"] > 0
                                 and 0 < config.get("transformer_learning_rate", 0) < 1
-                                and isinstance(config.get("transformer_max_length"), int) and config["transformer_max_length"] > 0):
+                                and isinstance(config.get("transformer_max_length"), int) and config["transformer_max_length"] > 0
+                                and config.get("mixed_precision", "auto") in ("auto", True, False)):
         raise ValueError("Invalid Transformer configuration")
     return config
 
@@ -78,6 +80,37 @@ def resolve_device(requested):
     return requested
 
 
+def configure_runtime(device):
+    """Use available host resources while keeping user overrides authoritative."""
+    logical_cpus = os.cpu_count() or 1
+    threads = int(os.environ.get("OMP_NUM_THREADS", logical_cpus))
+    threads = max(1, min(threads, logical_cpus))
+    torch.set_num_threads(threads)
+    try:
+        torch.set_num_interop_threads(max(1, min(4, threads)))
+    except RuntimeError:
+        # PyTorch only allows changing this before parallel work starts.
+        pass
+    details = {
+        "platform": platform.platform(),
+        "logical_cpus": logical_cpus,
+        "torch_threads": torch.get_num_threads(),
+        "device": device,
+    }
+    if device == "cuda":
+        torch.set_float32_matmul_precision("high")
+        details.update({
+            "accelerator": torch.cuda.get_device_name(0),
+            "accelerator_memory_bytes": torch.cuda.get_device_properties(0).total_memory,
+            "cuda_runtime": torch.version.cuda,
+        })
+    elif device == "mps":
+        details["accelerator"] = "Apple Metal Performance Shaders"
+    else:
+        details["accelerator"] = "CPU"
+    return details
+
+
 def check_pretrained(config, mode):
     from huggingface_hub import model_info
     try:
@@ -101,6 +134,7 @@ def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
     if stage == "transformer" and revision is None:
         revision = check_pretrained(config, mode)
     device = resolve_device(device_override or config["device"])
+    runtime = configure_runtime(device)
     run_dir = Path(run_dir) if run_dir else SOURCE / "results" / f"{mode}_{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
     path = run_dir / "manifest.json"
     if path.exists():
@@ -125,7 +159,8 @@ def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
         run_dir.mkdir(parents=True)
         manifest = {"mode": mode, "config": config, "device": device, "split_sha256": split_hashes,
                     "dataset_manifest_sha256": hashlib.sha256((SOURCE / "data/dataset_manifest.json").read_bytes()).hexdigest(),
-                    "torch": torch.__version__, "python": sys.version.split()[0], "status": "running", "stages": [],
+                    "torch": torch.__version__, "python": sys.version.split()[0], "runtime": runtime,
+                    "status": "running", "stages": [],
                     "scope": "quick and full fine-tune klue/bert-base; no held-out test evaluation"}
         manifest["code_sha256"] = {name: hashlib.sha256((Path(__file__).parent / name).read_bytes()).hexdigest()
                                    for name in FROZEN_FILES}
@@ -159,7 +194,7 @@ def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
                 config["transformer_model"], revision, config["seeds"], config["train_sizes"],
                 config["transformer_epochs"], config["transformer_batch_size"],
                 config["transformer_learning_rate"], config["transformer_max_length"], device, run_dir,
-                save_full_checkpoints=True)
+                save_full_checkpoints=True, mixed_precision=config.get("mixed_precision", "auto"))
         else:
             if manifest.get("stages") != ["baseline", "lstm", "transformer"]:
                 raise ValueError("Baseline, LSTM, and Transformer must finish before report export")
@@ -177,12 +212,12 @@ def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
         path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
 
 
-def main(mode):
+def main(mode, device_override=None):
     config = config_for(mode)
     revision = check_pretrained(config, mode)
     run_dir = SOURCE / "results" / f"{mode}_{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
     for stage in ("baseline", "lstm", "transformer", "report"):
-        run_stage(mode, stage, run_dir, revision=revision)
+        run_stage(mode, stage, run_dir, device_override=device_override, revision=revision)
 
 
 if __name__ == "__main__":
@@ -195,4 +230,4 @@ if __name__ == "__main__":
         run_stage(args.mode, args.stage, os.environ.get("SENTIMENT_RUN_DIR"),
                   args.device or os.environ.get("SENTIMENT_DEVICE"))
     else:
-        main(args.mode)
+        main(args.mode, args.device or os.environ.get("SENTIMENT_DEVICE"))

@@ -1,6 +1,6 @@
 # Source layout
 
-Run `csh scripts/run_all.csh quick` or `csh scripts/run_all.csh full` from the project root. `scripts/setup.csh` sets paths and selects Python; the model scripts invoke stages of `sentiment_project.run_pipeline`, and `run_all.csh` exports the validation report. `run_everything.sh` remains a compatible Bash entry point for the same Python pipeline.
+Run `bash scripts/run_all.sh quick` or `bash scripts/run_all.sh full` from the project root. The Bash runner is portable across macOS and Linux/WSL, auto-selects CUDA, MPS, or CPU, and exports the validation report. The C-shell scripts remain as legacy entry points.
 
 | Path | Responsibility |
 | --- | --- |
