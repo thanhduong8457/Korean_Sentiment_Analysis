@@ -1,30 +1,48 @@
 \section{Validation Results}
 \input{tables/validation_results}
 
-Table~\ref{tab:validation} combines two completed validation protocols, not a completed full two-model experiment. The local protocol trains each neural model for one epoch on the same 500-review subsets under seeds 2028 and 2029; BERT uses 96-token truncation and batches of four. The later LSTM-only experiment uses all five planned training sizes, five seeds, and a 20-epoch budget. Every main result uses the same 2,000-review validation set. The deterministic baseline uses all 8,000 training reviews.
+Table~\ref{tab:validation} reports the completed full grid: five seeds, five nested training sizes, a 20-epoch LSTM budget, and a three-epoch KLUE BERT budget. Every neural result uses the same 2,000 validation reviews; cells are means and sample standard deviations across seeds. The deterministic baseline uses all 8,000 training reviews.
 
-\subsection{Learning Curve and Macro-F1}
-\input{result_artifacts/learning_curve}
-The LSTM's mean validation macro-F1 increases monotonically from 0.6224 at 500 reviews to 0.7724 at 8,000, an improvement of 0.1500 (15.00 percentage points). Mean accuracy rises from 0.6226 to 0.7724. Macro-F1 is close to accuracy at every size on this balanced validation set. The appendix reports all 25 individual runs, including selected epochs and training times.
+\subsection{Learning Curves}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/learning_curve_full.pdf}
+\caption{Validation macro-F1 versus labeled training size. Error bars are $\pm1$ sample standard deviation across five seeds. The dashed baseline is trained on all 8,000 reviews.}
+\label{fig:learning-curve}
+\end{figure}
 
-In the separate one-epoch local protocol, BERT reaches macro-F1 $0.8199\pm0.0200$, compared with $0.5653\pm0.0112$ for the matched local LSTM. The paired BERT-minus-LSTM macro-F1 gap at 500 reviews is $\input{result_artifacts/local_gap}$. This is evidence for a difference at one training size under the local budget. It does not establish how the gap changes with training-set size: pretrained BERT runs at the remaining sizes and the full budget are not yet available. The baseline's macro-F1 of 0.8180 uses substantially more training reviews than either local neural model.
+Figure~\ref{fig:learning-curve} shows that both neural systems improve with additional labeled data. LSTM mean macro-F1 increases from 0.6229 at 500 reviews to 0.7684 at 8,000, a gain of 0.1455 (14.55 points). BERT increases from 0.8262 to 0.8657, a smaller 0.0395 gain from a much stronger starting point. BERT at 500 reviews already exceeds both the 8,000-review LSTM and the 8,000-review Naive Bayes baseline (0.8180). The baseline nevertheless outperforms the LSTM at every tested size.
 
-\subsection{Training Time and Missing Epoch Histories}
-\input{result_artifacts/training_time}
-Recorded LSTM training time increases with training-set size; Figure~\ref{fig:runtime} summarizes the five seeds at each size. The local BERT runs record 61.6 and 58.4 training seconds, with validation inference times of 23.56 and 21.52 seconds. The corresponding local LSTM runs record 0.5 training seconds each. These local CPU measurements describe their own protocol; they should not be treated as a hardware-controlled timing comparison with the later LSTM experiment, whose manifest does not record the device.
+\subsection{Paired Model Gap}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/paired_gap_full.pdf}
+\caption{Mean paired BERT-minus-LSTM validation macro-F1 gap. The band is $\pm1$ sample standard deviation of the five within-seed gaps.}
+\label{fig:gap}
+\end{figure}
 
-The saved artifacts contain best-epoch metrics and total training time, but no per-epoch training loss, validation loss, or validation macro-F1 histories. Therefore, the paper reports a data-size learning curve and a training-time curve, not reconstructed loss-versus-epoch curves. A saved best checkpoint cannot recover the missing training trajectory.
+Figure~\ref{fig:gap} directly answers the research question. The paired BERT advantage decreases monotonically from 20.33 points at 500 reviews to 9.73 points at 8,000, a reduction of 10.60 points. Thus, the from-scratch LSTM catches up partially as labels increase, but the gap does not close within the observed range. Every individual seed-size pair has a positive BERT-minus-LSTM gap (Appendix Table~\ref{tab:seed-results}), so this pattern is not caused by averaging opposing outcomes.
 
-\subsection{Validation Confusion Matrices}
-\input{result_artifacts/confusion_matrices}
-\input{tables/confusion_results}
-Saved checkpoints were re-evaluated on validation only. The resulting predictions reproduce each recorded accuracy and macro-F1 to the precision of the source CSVs. Table~\ref{tab:confusion} includes every saved main-run neural checkpoint: five 8,000-review LSTMs from the 20-epoch experiment, two local LSTMs, and two local BERTs, together with the baseline. Each matrix has 1,000 true negative and 1,000 true positive reviews. Only the largest training size was checkpointed in the LSTM learning-curve experiment, so confusion matrices for its smaller sizes cannot be recovered without retraining. Figure~\ref{fig:confusion} illustrates the baseline and the first predefined neural seed; it does not select the most favorable seed.
+\subsection{Runtime and Validation Quality}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/speed_quality_full.pdf}
+\caption{Mean validation macro-F1 against mean training-plus-validation seconds per configuration on the RTX 5060 Ti. BERT pretraining time is not included.}
+\label{fig:speed-quality}
+\end{figure}
 
-The one-epoch local LSTM is sensitive to the seed: seed 2028 makes 627 false-negative errors but only 185 false-positive errors, whereas seed 2029 makes 281 false-negative and 584 false-positive errors. This class imbalance in predictions explains why its macro-F1 can fall below accuracy despite balanced true labels. The 8,000-review LSTM checkpoints have more balanced error counts, with false positives ranging from 207 to 265 and false negatives from 216 to 240. These aggregate matrices describe class errors but cannot identify linguistic causes such as negation or sarcasm without reviewing the texts.
+At 500 reviews, mean recorded time is 7.3 seconds for LSTM and 8.5 seconds for BERT; at 8,000 it is 48.0 and 82.2 seconds. Figure~\ref{fig:speed-quality} shows that the fine-tuned BERT configurations provide substantially higher validation quality for modest additional elapsed time on this GPU. This is a machine- and implementation-specific fine-tuning comparison, not a total lifecycle-cost comparison: BERT's original pretraining cost is excluded, and the architectures use different epoch budgets.
 
-\subsection{Earlier Execution Checks}
-The earlier one-epoch quick run is an execution check: LSTM macro-F1 is $0.5653\pm0.0112$ at 500 training reviews and $0.5653\pm0.0034$ at 1,000 (two seeds, fixed 2,000-review validation). Its synthetic Transformer test supplies no research result. The separate local pilot uses 1,000 training and only 200 validation reviews, reaching accuracy 0.5600 and macro-F1 0.5596 at epoch one under seed 2028. It is excluded from the main comparison because its validation sample differs.
+\subsection{Validation Error Balance}
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/validation_confusions_full.pdf}
+\caption{Validation confusion matrices for 8,000-review checkpoints, averaged across five seeds. Counts are mean reviews per seed; percentages normalize each 1,000-review true class.}
+\label{fig:confusions}
+\end{figure}
+
+Re-evaluation of the saved 8,000-review checkpoints reproduces the recorded scores. Figure~\ref{fig:confusions} shows that the LSTM misclassifies, on average, 20.6\% of negative reviews and 25.7\% of positive reviews. BERT reduces these rates to 10.7\% and 16.1\%, respectively. Both models find positive reviews somewhat harder under these validation-selected checkpoints. Because checkpoint selection used this same validation set, the matrices characterize validation behavior rather than unbiased final performance.
 
 \section{Held-Out Test and Review Subgroups}
 \input{tables/test_results}
-No completed full pretrained grid or final held-out scoring artifact is available. All confusion matrices and learning curves above are validation results; negation/contrast test subgroup results and manually reviewed error categories remain pending.
+The full validation grid is complete and its split and code hashes pass the final-evaluation gate, but the held-out test remains unopened. Consequently, this paper makes no held-out accuracy, confusion-matrix, negation/contrast subgroup, or qualitative error claims. Once settings are declared frozen, the one-time evaluator will score the same 2,000 unseen reviews, produce subgroup summaries, and select 40 error candidates for manual annotation.

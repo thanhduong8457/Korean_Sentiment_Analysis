@@ -1,28 +1,45 @@
-# Korean Movie Review Sentiment Analysis — presentation draft
+# Korean Movie Review Sentiment Analysis — completed validation presentation
 
-## 1. Research question
-How do a from-scratch character LSTM and pretrained KLUE BERT compare on positive and negative Korean movie reviews, especially negation and contrasting opinions?
+Current deck: full_pipeline_presentation_2026-11-23.pptx
 
-## 2. Why it matters
-A review can praise acting while criticizing the movie overall. Report both classification quality and computational cost. State that the comparison is between complete systems, because BERT has pretrained weights.
+## 1. Title
+Full five-seed validation results comparing a from-scratch character LSTM with pretrained KLUE BERT.
 
-## 3. Data and labels
-NSMC ratings provide binary labels. Use balanced fixed splits: 8,000 train, 2,000 validation, 2,000 held-out test. Show deduplication, exclusions, and fixed split hashes. Note that rating labels can disagree with expressed text.
+## 2. Research question
+Use the race analogy: the LSTM starts from scratch; BERT starts with Korean language knowledge. Ask whether increasing labeled data from 500 to 8,000 reviews erases that head start.
 
-## 4. Methods
-Naive Bayes character n-gram sanity baseline; character embedding and LSTM; `klue/bert-base` tokenizer and pretrained encoder fine-tuned with a two-class head. Explain validation checkpoint selection.
+## 3. Data and label integrity
+Show the balanced 8,000/2,000/2,000 train/validation/test split. Explain deduplication, frozen hashes, rating-derived labels, and the unopened held-out test.
 
-## 5. Learning curves
-Plot validation macro-F1 versus 500, 1,000, 2,000, 4,000, and 8,000 training reviews for each neural model, with mean and standard deviation across seeds 2028–2032. **Pending remote full run.** Local one-epoch quick scores are pipeline checks only.
+## 4. Evidence flow
+Explain the train → validation selection → freeze → one-time test sequence. State that this presentation contains completed validation evidence only.
 
-## 6. Held-out comparison
-Show same 2,000 test reviews, accuracy, macro-F1, 2×2 confusion matrices, mean training time, and test inference time on the same hardware. **Pending remote final evaluation.**
+## 5. Complete systems
+Contrast the character n-gram Naive Bayes baseline, train-only character LSTM, and pretrained KLUE BERT. Emphasize that pretraining is part of BERT's system advantage.
 
-## 7. Negation and contrast
-Define lexical cue flags, give reviewed examples, and show each subgroup's sample count and macro-F1. Groups can overlap and small groups are descriptive. **Pending real outputs and manual review.**
+## 6. Full experiment
+Five nested sizes × five seeds × two neural systems = 50 configurations. Hardware: RTX 5060 Ti, CUDA 13.2, mixed precision, 16 CPU threads.
 
-## 8. Error analysis
-Read the 40 selected error candidates and annotate failure type, ambiguous wording, and possible label mismatch. Present a few short, anonymized contextual examples. **Pending manual annotation.**
+## 7. Learning curves
+Show means and sample standard deviations. LSTM rises from 0.6229 to 0.7684 macro-F1; BERT rises from 0.8262 to 0.8657. The baseline is 0.8180 at 8,000 reviews.
 
-## 9. Demo and conclusion
-Plan a short prediction demo using the saved full-run checkpoints; the demo CLI is not currently in this checkout. Conclude from the actual full-run measurements, including the cost of pretraining and inference; do not infer a winner from quick mode.
+## 8. Paired gap
+Show the within-seed BERT-minus-LSTM gap. It narrows monotonically from 20.33 to 9.73 points, a 10.60-point reduction, but remains positive for every seed and size.
+
+## 9. Data efficiency
+Compare LSTM at 8,000 (0.768), Naive Bayes at 8,000 (0.818), and BERT at 500 (0.826). Interpret this as complete-system data efficiency, not architecture alone.
+
+## 10. Quality versus time
+At 8,000 reviews, mean time is 48.0 seconds for LSTM and 82.2 seconds for BERT on this GPU. BERT pretraining time is excluded.
+
+## 11. Validation confusion patterns
+At 8,000 reviews, the five-seed average LSTM error rates are 20.6% for true negatives and 25.7% for true positives. BERT reduces them to 10.7% and 16.1%. These are validation-selected checkpoints, not held-out estimates.
+
+## 12. Answers from the grid
+Data helps both; BERT stays ahead; BERT is more stable at 8,000 reviews (SD 0.0023 versus 0.0090).
+
+## 13. Remaining test gate
+Held-out metrics, negation/contrast subgroup results, and the manual review of 40 errors remain pending until the settings are frozen and the one-time evaluator is intentionally run.
+
+## 14. Conclusion
+Pretraining behaves like a strong head start. More labels let the LSTM catch up partially, but the 8,000-review experiment does not close the gap.

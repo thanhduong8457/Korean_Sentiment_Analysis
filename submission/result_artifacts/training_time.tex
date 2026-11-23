@@ -1,18 +1,5 @@
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}
-\begin{axis}[width=\columnwidth,height=4.6cm,xmode=log,log basis x=2,
-xtick={500,1000,2000,4000,8000},xticklabels={500,1000,2000,4000,8000},
-tick label style={font=\scriptsize},label style={font=\small},
-xlabel={Labeled training reviews},ylabel={Training time (seconds)},grid=major]
-\addplot+[blue,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {
-(500,9.5400) +- (0,0.9762)
-(1000,15.7000) +- (0,1.2689)
-(2000,27.4000) +- (0,2.7276)
-(4000,51.5200) +- (0,6.9143)
-(8000,100.0200) +- (0,11.5177)
-};\end{axis}\end{tikzpicture}
-\caption{Recorded LSTM training time for the full 20-epoch budget, including validation, versus training-set size (five-seed mean and sample SD). This is a runtime curve, not a loss-versus-epoch history.}
-\label{fig:runtime}
-\Description{Mean recorded LSTM training time increases from approximately 10 seconds at 500 reviews to 101 seconds at 8000 reviews, with error bars across five seeds.}
-\end{figure}
+\begin{figure}[t]\centering\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=4.8cm,xmode=log,log basis x=2,xtick={500,1000,2000,4000,8000},xticklabels={500,1000,2000,4000,8000},xlabel={Labeled training reviews},ylabel={Mean training + validation time (s)},grid=major]
+\addplot+[orange,mark=*] coordinates {(500,7.2800) (1000,10.0000) (2000,15.4600) (4000,26.7000) (8000,48.0400)};\addlegendentry{Character LSTM}
+\addplot+[teal,mark=square*] coordinates {(500,8.5428) (1000,13.2028) (2000,22.7785) (4000,42.0066) (8000,82.1812)};\addlegendentry{KLUE BERT}
+\end{axis}\end{tikzpicture}\caption{Mean runtime per configuration over five seeds on the RTX 5060 Ti.}\label{fig:runtime-legacy}\end{figure}

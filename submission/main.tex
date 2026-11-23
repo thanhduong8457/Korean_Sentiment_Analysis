@@ -1,5 +1,6 @@
 \documentclass[sigconf,nonacm,balance=false]{acmart}
 \usepackage{booktabs}
+\usepackage{graphicx}
 \usepackage{pgfplots}
 \usepackage{colortbl}
 \pgfplotsset{compat=1.18}
@@ -8,11 +9,11 @@
 \setcopyright{none}
 \begin{document}
 \title{Korean Movie-Review Sentiment Classification with LSTM and Transformer Models}
-\subtitle{Fixed NSMC splits, learning curves, and review subgroup analysis}
+\subtitle{Five-seed learning curves, paired model gaps, and validation evidence}
 \author{Anonymous Author(s)}
 \affiliation{\institution{Practical Machine Learning Term Project}\city{Seoul}\country{Republic of Korea}}
 \input{sections/abstract}
-\keywords{Korean sentiment analysis, NSMC, character LSTM, learning curve}
+\keywords{Korean sentiment analysis, NSMC, character LSTM, KLUE BERT, learning curve}
 \maketitle
 \input{sections/introduction}
 \input{sections/method}
@@ -22,7 +23,9 @@
 \input{sections/conclusion}
 \bibliographystyle{ACM-Reference-Format}
 \bibliography{references}
+\clearpage
+\onecolumn
 \appendix
-\section{Individual LSTM Runs}
+\section{Seed-Level Validation Runs}
 \input{tables/seed_results}
 \end{document}

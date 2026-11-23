@@ -1,22 +1,10 @@
 \begin{figure}[t]
 \centering
 \begin{tikzpicture}
-\begin{axis}[width=\columnwidth,height=5.2cm,xmode=log,log basis x=2,
-xmin=450,xmax=9000,ymin=0.55,ymax=0.86,xtick={500,1000,2000,4000,8000},
-xticklabels={500,1000,2000,4000,8000},tick label style={font=\scriptsize},
-label style={font=\small},xlabel={Labeled training reviews},ylabel={Validation score},
-legend style={font=\tiny,at={(0.98,0.02)},anchor=south east},grid=major]
-\addplot+[blue,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(500,0.622380) +- (0,0.009023) (1000,0.675500) +- (0,0.006894) (2000,0.708640) +- (0,0.004978) (4000,0.742620) +- (0,0.008858) (8000,0.772360) +- (0,0.010424)};
-\addlegendentry{LSTM macro-F1 (20 epochs)}
-\addplot+[orange,dashed,mark=square*,error bars/.cd,y dir=both,y explicit] coordinates {(500,0.622600) +- (0,0.009215) (1000,0.676700) +- (0,0.005805) (2000,0.708900) +- (0,0.005042) (4000,0.742800) +- (0,0.008541) (8000,0.772400) +- (0,0.010401)};
-\addlegendentry{LSTM accuracy (20 epochs)}
-\addplot+[red,only marks,mark=triangle*,error bars/.cd,y dir=both,y explicit] coordinates {(500,0.819865) +- (0,0.019974)};
-\addlegendentry{BERT macro-F1 (1 epoch, local)}
-\addplot[black,dotted,domain=450:9000] {0.8179883513};
-\addlegendentry{NB macro-F1 (8,000 training reviews)}
-\end{axis}
-\end{tikzpicture}
-\caption{LSTM data-size learning curve: mean and sample SD over five seeds. The BERT point uses two seeds, a one-epoch budget and 96-token truncation; the NB reference is trained at 8,000 only. They are contextual references, not matched-budget curves.}
-\label{fig:learning}
-\Description{Validation macro-F1 and accuracy increase as LSTM training size grows from 500 to 8000; the separate local BERT point and baseline reference have different training protocols.}
-\end{figure}
+\begin{axis}[width=\columnwidth,height=5.2cm,xmode=log,log basis x=2,xmin=450,xmax=9000,ymin=0.58,ymax=0.90,xtick={500,1000,2000,4000,8000},xticklabels={500,1000,2000,4000,8000},xlabel={Labeled training reviews},ylabel={Validation macro-F1},grid=major]
+\addplot+[orange,mark=*,error bars/.cd,y dir=both,y explicit] coordinates {(500,0.622900) +- (0,0.009146) (1000,0.674120) +- (0,0.006689) (2000,0.704920) +- (0,0.006214) (4000,0.740700) +- (0,0.009565) (8000,0.768400) +- (0,0.009000)};\addlegendentry{Character LSTM}
+\addplot+[teal,mark=square*,error bars/.cd,y dir=both,y explicit] coordinates {(500,0.826156) +- (0,0.014348) (1000,0.842060) +- (0,0.002845) (2000,0.844642) +- (0,0.005024) (4000,0.854378) +- (0,0.004167) (8000,0.865677) +- (0,0.002309)};\addlegendentry{KLUE BERT}
+\addplot[black,dashed,domain=450:9000] {0.817988};\addlegendentry{Naive Bayes at 8,000}
+\end{axis}\end{tikzpicture}
+\caption{Completed five-seed validation learning curves. Error bars are sample standard deviations.}
+\label{fig:learning-legacy}\end{figure}

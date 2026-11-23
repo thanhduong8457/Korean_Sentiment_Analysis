@@ -3,9 +3,16 @@ NSMC contains 150,000 original training reviews and 50,000 original test reviews
 
 Our preprocessing removes empty text, exact duplicates, and texts with conflicting labels. It also excludes texts found in the original test source from the development pool. Seed 2027 produces disjoint, balanced files of 8,000 training, 2,000 validation, and 2,000 held-out test reviews. Models are selected on validation only. The quick run audits all three split files for counts, balance, and overlap, but uses no test labels for fitting, selection, or scoring.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/experiment_pipeline.pdf}
+\caption{Evidence flow. Training and checkpoint selection use train and validation data; the held-out test remains behind a separate one-time gate.}
+\label{fig:pipeline}
+\end{figure}
+
 Accuracy and macro-F1 are reported on validation. The baseline uses all 8,000 training and 2,000 validation reviews. The LSTM pilot uses 1,000 training and 200 validation reviews; learning-curve runs use the full 2,000-review validation set. These different protocols are stated explicitly so their scores are not treated as a controlled model comparison.
 
-The full learning curve uses balanced nested subsets of 500, 1,000, 2,000, 4,000, and 8,000 reviews under five seeds (2028--2032). The Transformer uses the same subsets and validation reviews. An explicit final-evaluation command checks split and code hashes before scoring the held-out test once. Lexical negation and contrast flags are defined before test scoring; overlapping groups are descriptive and their sample counts are reported.
+The full learning curve uses balanced nested subsets of 500, 1,000, 2,000, 4,000, and 8,000 reviews under five seeds (2028--2032). The Transformer uses the same subsets and validation reviews, producing 25 configurations per neural model. Training ran under Python 3.12 and PyTorch 2.14.1 on an NVIDIA GeForce RTX 5060 Ti with 8.15\,GiB memory, CUDA 13.2, mixed precision for BERT, and 16 logical CPU threads. An explicit final-evaluation command checks split and code hashes before scoring the held-out test once. Lexical negation and contrast flags are defined before test scoring; overlapping groups are descriptive and their sample counts are reported.
 
 For each training size $n$ and seed $s$, we define the validation performance gap as
 \begin{equation}
