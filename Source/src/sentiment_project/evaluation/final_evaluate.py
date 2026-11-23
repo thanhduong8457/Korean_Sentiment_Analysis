@@ -14,7 +14,7 @@ import torch
 from torch.utils.data import DataLoader
 from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-from ..models import baseline, lstm, transformer
+from ..models import baseline, gru, lstm, transformer
 from ..reporting import paper_export
 from . import subgroups
 
@@ -41,21 +41,25 @@ def validate_full_run(run_dir):
             raise ValueError(f"{name} changed after training; freeze a new run before testing")
     seeds = manifest["config"]["seeds"]
     size = max(manifest["config"]["train_sizes"])
-    for name in ("lstm_learning_curve_runs.csv", "transformer_runs.csv"):
+    has_gru = "gru" in manifest.get("stages", [])
+    for name in (("lstm_learning_curve_runs.csv", "gru_learning_curve_runs.csv", "transformer_runs.csv")
+                 if has_gru else ("lstm_learning_curve_runs.csv", "transformer_runs.csv")):
         rows = read_csv(run_dir / name)
         if {(int(row["seed"]), int(row["train_size"])) for row in rows} != {(seed, n) for seed in seeds for n in manifest["config"]["train_sizes"]}:
             raise ValueError(f"Incomplete {name}")
     for seed in seeds:
         if not (run_dir / "checkpoints" / f"lstm_seed_{seed}.pt").is_file():
             raise ValueError(f"Missing LSTM checkpoint for seed {seed}")
+        if has_gru and not (run_dir / "checkpoints" / f"gru_seed_{seed}.pt").is_file():
+            raise ValueError(f"Missing GRU checkpoint for seed {seed}")
         if not (run_dir / "checkpoints" / f"transformer_seed_{seed}" / "config.json").is_file():
             raise ValueError(f"Missing Transformer checkpoint for seed {seed}")
     return manifest, size
 
 
 @torch.no_grad()
-def lstm_predictions(checkpoint, rows, device):
-    model, saved = lstm.load_checkpoint(checkpoint)
+def recurrent_predictions(checkpoint, rows, device, load_model=lstm.load_checkpoint):
+    model, saved = load_model(checkpoint)
     model.to(device).eval()
     loader = DataLoader(rows, batch_size=32, collate_fn=lambda batch: lstm.collate(batch, saved["vocab"]))
     predictions = []
@@ -107,7 +111,10 @@ def main(run_dir):
         device = manifest["device"]
         seeds = manifest["config"]["seeds"]
         training = {}
-        for name, model_name in (("lstm_learning_curve_runs.csv", "LSTM"), ("transformer_runs.csv", "Transformer")):
+        training_files = [("lstm_learning_curve_runs.csv", "LSTM"), ("transformer_runs.csv", "Transformer")]
+        if "gru" in manifest.get("stages", []):
+            training_files.append(("gru_learning_curve_runs.csv", "GRU"))
+        for name, model_name in training_files:
             training.update({(model_name, int(row["seed"])): float(row["train_seconds"])
                              for row in read_csv(run_dir / name) if int(row["train_size"]) == size})
         started = time.perf_counter()
@@ -121,11 +128,14 @@ def main(run_dir):
         predictions_rows = []
         for seed in seeds:
             outputs = {
-                "LSTM": lstm_predictions(run_dir / "checkpoints" / f"lstm_seed_{seed}.pt", rows, device),
+                "LSTM": recurrent_predictions(run_dir / "checkpoints" / f"lstm_seed_{seed}.pt", rows, device),
                 "Transformer": transformer_predictions(run_dir / "checkpoints" / f"transformer_seed_{seed}", rows,
                                                        manifest["config"]["transformer_batch_size"],
                                                        manifest["config"]["transformer_max_length"], device),
             }
+            if "gru" in manifest.get("stages", []):
+                outputs["GRU"] = recurrent_predictions(run_dir / "checkpoints" / f"gru_seed_{seed}.pt",
+                                                        rows, device, gru.load_checkpoint)
             for name, (predictions, seconds) in outputs.items():
                 results.append(record(name, seed, rows, predictions, training[name, seed], seconds))
                 for group in ("negation", "contrast", "both", "neither"):
@@ -134,22 +144,28 @@ def main(run_dir):
                         accuracy, f1 = lstm.scores([gold[i] for i in selected], [predictions[i] for i in selected])
                         subgroup_rows.append({"model": name, "seed": seed, "group": group,
                                               "n": len(selected), "accuracy": accuracy, "macro_f1": f1})
-            for row, l_pred, t_pred in zip(rows, outputs["LSTM"][0], outputs["Transformer"][0]):
+            for index, row in enumerate(rows):
                 tag = subgroups.flags(row["document"])
-                predictions_rows.append({"seed": seed, "id": row["id"], "document": row["document"],
-                                         "label": row["label"], "lstm_pred": l_pred, "transformer_pred": t_pred,
-                                         "negation": int(tag["negation"]), "contrast": int(tag["contrast"])})
+                prediction_row = {"seed": seed, "id": row["id"], "document": row["document"],
+                                  "label": row["label"], "lstm_pred": outputs["LSTM"][0][index],
+                                  "transformer_pred": outputs["Transformer"][0][index],
+                                  "negation": int(tag["negation"]), "contrast": int(tag["contrast"])}
+                if "GRU" in outputs:
+                    prediction_row["gru_pred"] = outputs["GRU"][0][index]
+                predictions_rows.append(prediction_row)
         write_csv(output / "metrics.csv", results)
         write_csv(output / "subgroups.csv", subgroup_rows)
         write_csv(output / "predictions.csv", predictions_rows)
         first_seed = [row for row in predictions_rows if row["seed"] == seeds[0] and
-                      (row["lstm_pred"] != int(row["label"]) or row["transformer_pred"] != int(row["label"]))]
+                      any(row[f"{name}_pred"] != int(row["label"]) for name in
+                          (("lstm", "gru", "transformer") if "gru_pred" in row else ("lstm", "transformer")))]
         random.Random(2028).shuffle(first_seed)
         candidates = [dict(row, human_note="") for row in first_seed[:40]]
         if candidates:
             write_csv(output / "error_review_candidates.csv", candidates)
         summary = []
-        for name in ("Naive Bayes", "LSTM", "Transformer"):
+        for name in (("Naive Bayes", "LSTM", "GRU", "Transformer")
+                     if "gru" in manifest.get("stages", []) else ("Naive Bayes", "LSTM", "Transformer")):
             group = [row for row in results if row["model"] == name]
             summary.append({"model": name, "seeds": len(group),
                             "mean_accuracy": statistics.mean(row["accuracy"] for row in group),

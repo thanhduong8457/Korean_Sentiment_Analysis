@@ -14,12 +14,12 @@ import torch
 
 from .data import prepare_data
 from .evaluation import learning_curve
-from .models import baseline, lstm, transformer
+from .models import baseline, gru, lstm, transformer
 from .reporting import paper_export
 
 
 SOURCE = Path(__file__).resolve().parents[2]
-FROZEN_FILES = ("models/baseline.py", "evaluation/learning_curve.py", "models/lstm.py",
+FROZEN_FILES = ("models/baseline.py", "evaluation/learning_curve.py", "models/lstm.py", "models/gru.py",
                 "models/transformer.py", "evaluation/subgroups.py")
 
 
@@ -93,7 +93,7 @@ def check_pretrained(config, mode):
 
 def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
     config = config_for(mode)
-    if stage not in ("preflight", "baseline", "lstm", "transformer", "report"):
+    if stage not in ("preflight", "baseline", "lstm", "gru", "transformer", "report"):
         raise ValueError(f"Unknown stage: {stage}")
     if stage == "preflight":
         check_pretrained(config, mode)
@@ -154,6 +154,15 @@ def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
             with (run_dir / "lstm_learning_curve_runs.csv").open(encoding="utf-8", newline="") as file:
                 if len(list(csv.DictReader(file))) != len(config["seeds"]) * len(config["train_sizes"]):
                     raise ValueError("LSTM learning-curve grid is incomplete")
+        elif stage == "gru":
+            learning_curve.main(seeds=config["seeds"], sizes=config["train_sizes"], epochs=config["epochs"],
+                                runs=run_dir / "gru_learning_curve_runs.csv",
+                                summary=run_dir / "gru_learning_curve_summary.csv", device=device,
+                                checkpoints=run_dir / "checkpoints", model_class=gru.SentimentGRU,
+                                model_name="gru")
+            with (run_dir / "gru_learning_curve_runs.csv").open(encoding="utf-8", newline="") as file:
+                if len(list(csv.DictReader(file))) != len(config["seeds"]) * len(config["train_sizes"]):
+                    raise ValueError("GRU learning-curve grid is incomplete")
         elif stage == "transformer":
             manifest["transformer"] = transformer.learning_curve(
                 config["transformer_model"], revision, config["seeds"], config["train_sizes"],
@@ -161,8 +170,8 @@ def run_stage(mode, stage, run_dir=None, device_override=None, revision=None):
                 config["transformer_learning_rate"], config["transformer_max_length"], device, run_dir,
                 save_full_checkpoints=True)
         else:
-            if manifest.get("stages") != ["baseline", "lstm", "transformer"]:
-                raise ValueError("Baseline, LSTM, and Transformer must finish before report export")
+            if manifest.get("stages") != ["baseline", "lstm", "gru", "transformer"]:
+                raise ValueError("Baseline, LSTM, GRU, and Transformer must finish before report export")
             manifest["status"] = "complete_validation_only"
             path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
             paper_export.export(run_dir)
@@ -181,14 +190,14 @@ def main(mode):
     config = config_for(mode)
     revision = check_pretrained(config, mode)
     run_dir = SOURCE / "results" / f"{mode}_{datetime.now(timezone.utc):%Y%m%dT%H%M%S%fZ}"
-    for stage in ("baseline", "lstm", "transformer", "report"):
+    for stage in ("baseline", "lstm", "gru", "transformer", "report"):
         run_stage(mode, stage, run_dir, revision=revision)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("mode", choices=("quick", "full"))
-    parser.add_argument("stage", nargs="?", choices=("preflight", "baseline", "lstm", "transformer", "report"))
+    parser.add_argument("stage", nargs="?", choices=("preflight", "baseline", "lstm", "gru", "transformer", "report"))
     parser.add_argument("--device", choices=("cpu", "auto", "cuda", "mps"))
     args = parser.parse_args()
     if args.stage:

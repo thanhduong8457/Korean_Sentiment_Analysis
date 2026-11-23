@@ -8,9 +8,10 @@ flowchart TD
     B --> C[Preflight: pretrained model access]
     C --> D[baseline.csh: split audit and Naive Bayes]
     D --> E[lstm.csh: pilot, tests, learning curve]
-    E --> F[transformer.csh: pretrained learning curve]
-    F --> G[run_pipeline report: validate and export paper table]
-    G --> H[submission/tables and RESULTS_PROVENANCE.md]
+    E --> F[gru.csh: matched character GRU learning curve]
+    F --> G[transformer.csh: pretrained learning curve]
+    G --> H[run_pipeline report: validate and export paper table]
+    H --> I[submission/tables and RESULTS_PROVENANCE.md]
 ```
 
 ```mermaid
@@ -25,6 +26,7 @@ sequenceDiagram
     participant Curve as evaluation.learning_curve.main
     participant Batch as models.lstm.collate
     participant Model as SentimentLSTM.forward
+    participant GRU as SentimentGRU.forward
     participant Eval as models.lstm.evaluate
     participant Bert as models.transformer.learning_curve
     participant Files as Source/results/run_dir
@@ -86,6 +88,20 @@ sequenceDiagram
         Curve->>Files: append lstm_learning_curve_runs.csv
     end
     Curve->>Files: lstm_learning_curve_summary.csv (mean and sample SD)
+    Shell->>Runner: gru.csh MODE gru
+    Runner->>Curve: main(same seeds, sizes, epochs, SentimentGRU)
+    Curve->>Load: load(train), load(validation)
+    Note over Curve: Same nested row IDs per seed and size as LSTM
+    loop Each seed and balanced nested training size
+        Curve->>Batch: collate character batches, tokens (B,T), lengths (B)
+        Curve->>GRU: embed (B,T,32), pack, GRU hidden (1,B,64)
+        GRU-->>Curve: classifier(hidden[-1]) logits (B,2)
+        Curve->>Eval: train with Adam and cross entropy; validate macro-F1
+        opt Improved macro-F1 at largest size
+            Curve->>Files: checkpoints/gru_seed_{seed}.pt
+        end
+    end
+    Curve->>Files: gru_learning_curve_runs.csv and summary.csv
     Shell->>Runner: transformer.csh MODE transformer
     Runner->>Bert: train pretrained klue/bert-base at the same seeds and sizes
     Bert->>Files: Transformer CSVs and largest-size checkpoints
@@ -95,11 +111,11 @@ sequenceDiagram
 
 `T` is the longest character sequence in the current batch. `collate()` pads each review to `T`; `pack_padded_sequence()` uses `lengths` so the LSTM ignores padding. This is one label per review, with no sliding window; the model discards the LSTM's sequence outputs. The pilot logs average training loss each epoch; the learning-curve CSV records only the best epoch, validation scores, and total time for each seed and size.
 
-| Mode | LSTM epochs | Learning-curve sizes | Seeds | Learning-curve checkpoints |
+| Mode | LSTM and GRU epochs | Learning-curve sizes | Seeds | Learning-curve checkpoints |
 | --- | ---: | --- | --- | --- |
 | `quick` | 1 | 500, 1000 | 2028, 2029 | Largest size per seed |
 | `full` | 20 | 500, 1000, 2000, 4000, 8000 | 2028–2032 | Largest size per seed |
 
 Quick-mode BERT uses one epoch, CPU, batch size 4, learning rate `0.00002`, and a 96-token maximum length. Full-mode BERT uses its separate settings in `configs/full.json`.
 
-Code: [`run_all.csh`](../scripts/run_all.csh), [`setup.csh`](../scripts/setup.csh), [`run_pipeline.py`](src/sentiment_project/run_pipeline.py), [`prepare_data.py`](src/sentiment_project/data/prepare_data.py), [`baseline.load()`](src/sentiment_project/models/baseline.py), [`SentimentLSTM` and `lstm.main()`](src/sentiment_project/models/lstm.py), [`learning_curve.main()`](src/sentiment_project/evaluation/learning_curve.py). Mode values come from [`configs/`](configs/). The runner audits the test split but does not train on or score it; held-out scoring is a separate command.
+Code: [`run_all.csh`](../scripts/run_all.csh), [`setup.csh`](../scripts/setup.csh), [`run_pipeline.py`](src/sentiment_project/run_pipeline.py), [`prepare_data.py`](src/sentiment_project/data/prepare_data.py), [`baseline.load()`](src/sentiment_project/models/baseline.py), [`SentimentLSTM` and `lstm.main()`](src/sentiment_project/models/lstm.py), [`SentimentGRU`](src/sentiment_project/models/gru.py), [`learning_curve.main()`](src/sentiment_project/evaluation/learning_curve.py). Mode values come from [`configs/`](configs/). The runner audits the test split but does not train on or score it; held-out scoring is a separate command.

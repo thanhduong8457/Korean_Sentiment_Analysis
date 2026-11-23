@@ -17,6 +17,8 @@ csh "$PROJECT_ROOT/scripts/baseline.csh" "$argv[1]" $argv[2-]
 if ($status != 0) exit $status
 csh "$PROJECT_ROOT/scripts/lstm.csh" "$argv[1]" $argv[2-]
 if ($status != 0) exit $status
+csh "$PROJECT_ROOT/scripts/gru.csh" "$argv[1]" $argv[2-]
+if ($status != 0) exit $status
 csh "$PROJECT_ROOT/scripts/transformer.csh" "$argv[1]" $argv[2-]
 if ($status != 0) exit $status
 "$PYTHON" -m sentiment_project.run_pipeline "$argv[1]" report $argv[2-]

@@ -24,7 +24,7 @@ class ConfigChecks(unittest.TestCase):
             self.assertEqual(manifest["status"], "running")
             with self.assertRaisesRegex(ValueError, "already completed"):
                 run_pipeline.run_stage("quick", "baseline", run_dir)
-            manifest["stages"] = ["baseline", "lstm", "transformer"]
+            manifest["stages"] = ["baseline", "lstm", "gru", "transformer"]
             (run_dir / "manifest.json").write_text(json.dumps(manifest))
             with patch.object(run_pipeline.paper_export, "export") as export:
                 run_pipeline.run_stage("quick", "report", run_dir)

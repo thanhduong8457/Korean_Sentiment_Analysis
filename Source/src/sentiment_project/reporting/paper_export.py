@@ -38,6 +38,22 @@ def export(run_dir):
             values = [float(item[metric]) for item in group]
             if abs(statistics.mean(values) - float(row[f"mean_{metric}"])) > 0.0001 or abs(statistics.stdev(values) - float(row[f"sd_{metric}"])) > 0.0001:
                 raise ValueError(f"Learning-curve summary disagrees with runs for {row['train_size']}")
+    gru_summary = []
+    if "gru" in manifest.get("stages", []):
+        with (run_dir / "gru_learning_curve_runs.csv").open(encoding="utf-8", newline="") as file:
+            gru_runs = list(csv.DictReader(file))
+        with (run_dir / "gru_learning_curve_summary.csv").open(encoding="utf-8", newline="") as file:
+            gru_summary = list(csv.DictReader(file))
+        if len(gru_runs) != len(expected) or {(row["seed"], row["train_size"]) for row in gru_runs} != expected:
+            raise ValueError("GRU run grid is incomplete")
+        if {int(row["train_size"]) for row in gru_summary} != set(config["train_sizes"]):
+            raise ValueError("GRU summary is incomplete")
+        for row in gru_summary:
+            group = [item for item in gru_runs if item["train_size"] == row["train_size"]]
+            for metric in ("val_accuracy", "val_macro_f1"):
+                values = [float(item[metric]) for item in group]
+                if abs(statistics.mean(values) - float(row[f"mean_{metric}"])) > 0.0001 or abs(statistics.stdev(values) - float(row[f"sd_{metric}"])) > 0.0001:
+                    raise ValueError(f"GRU summary disagrees with runs for {row['train_size']}")
     transformer_summary = []
     if manifest["mode"] == "full" or manifest.get("transformer", {}).get("pretrained"):
         if not manifest.get("transformer", {}).get("pretrained"):
@@ -74,6 +90,10 @@ def export(run_dir):
         accuracy = f"{float(row['mean_val_accuracy']):.4f}$\\pm${float(row['sd_val_accuracy']):.4f}"
         f1 = f"{float(row['mean_val_macro_f1']):.4f}$\\pm${float(row['sd_val_macro_f1']):.4f}"
         table.append(f"Character LSTM & {int(row['train_size']):,} & {config['epochs']} & {accuracy} & {f1} \\\\")
+    for row in sorted(gru_summary, key=lambda item: int(item["train_size"])):
+        accuracy = f"{float(row['mean_val_accuracy']):.4f}$\\pm${float(row['sd_val_accuracy']):.4f}"
+        f1 = f"{float(row['mean_val_macro_f1']):.4f}$\\pm${float(row['sd_val_macro_f1']):.4f}"
+        table.append(f"Character GRU & {int(row['train_size']):,} & {config['epochs']} & {accuracy} & {f1} \\\\")
     for row in sorted(transformer_summary, key=lambda item: int(item["train_size"])):
         accuracy = f"{float(row['mean_val_accuracy']):.4f}$\\pm${float(row['sd_val_accuracy']):.4f}"
         f1 = f"{float(row['mean_val_macro_f1']):.4f}$\\pm${float(row['sd_val_macro_f1']):.4f}"
@@ -86,7 +106,7 @@ def export(run_dir):
                   f"Status: `{manifest['status']}`; mode: `{manifest['mode']}`; device: `{manifest['device']}`.",
                   f"Configuration: {config['epochs']} {epoch_label}; sizes {config['train_sizes']}; seeds {config['seeds']}.",
                   f"Dataset manifest SHA-256: `{manifest['dataset_manifest_sha256']}`." if manifest.get("dataset_manifest_sha256") else "Dataset manifest hash was not recorded by this run.",
-                  "The table comes from `baseline.json`, `pilot.json`, `lstm_learning_curve_runs.csv`, and `lstm_learning_curve_summary.csv` in that run.",
+                  "The table comes from `baseline.json`, `pilot.json`, and the model learning-curve CSVs in that run.",
                   ("Validation includes pretrained KLUE BERT; held-out test scoring is separate." if transformer_summary else
                    "Legacy quick validation only; its Transformer unit test uses random synthetic weights and supplies no research score."), ""]
     final_dir = run_dir / "final_test"
@@ -106,7 +126,7 @@ def export(run_dir):
             f1 = f"{float(row['mean_macro_f1']):.4f}" + (f"$\\pm${float(row['sd_macro_f1']):.4f}" if row['sd_macro_f1'] else "")
             test_table.append(f"{row['model']} & {accuracy} & {f1} & {float(row['mean_train_seconds']):.1f} & {float(row['mean_test_infer_seconds']):.2f} \\\\")
         test_table += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
-        for name in ("LSTM", "Transformer"):
+        for name in (("LSTM", "GRU", "Transformer") if gru_summary else ("LSTM", "Transformer")):
             first = next(row for row in final_metrics if row["model"] == name)
             test_table.append(f"For {name} seed {first['seed']}, the confusion matrix (true class by predicted class) is $[[{first['tn']},{first['fp']}],[{first['fn']},{first['tp']}]]$.")
         test_table.append("Subgroup counts and macro-F1 (mean across seeds) are descriptive; lexical cues can misclassify reviews.")
@@ -114,9 +134,10 @@ def export(run_dir):
             items = [row for row in subgroup_rows if row["group"] == group]
             if items:
                 n = int(items[0]["n"])
-                l = statistics.mean(float(row["macro_f1"]) for row in items if row["model"] == "LSTM")
-                t = statistics.mean(float(row["macro_f1"]) for row in items if row["model"] == "Transformer")
-                test_table.append(f"{group.capitalize()} ($n={n}$): LSTM {l:.4f}, Transformer {t:.4f} macro-F1.")
+                scores = [(name, statistics.mean(float(row["macro_f1"]) for row in items if row["model"] == name))
+                          for name in (("LSTM", "GRU", "Transformer") if gru_summary else ("LSTM", "Transformer"))]
+                test_table.append(f"{group.capitalize()} ($n={n}$): " +
+                                  ", ".join(f"{name} {score:.4f}" for name, score in scores) + " macro-F1.")
         test_table.append("Manual interpretation of the 40 sampled error candidates is pending annotation.")
         (SUBMISSION / "tables" / "test_results.tex").write_text("\n".join(test_table) + "\n", encoding="utf-8")
         provenance.append("Final test: `final_test/` contains metrics, confusion counts, timings, subgroup scores, and 40 error candidates. Manual review pending.")
