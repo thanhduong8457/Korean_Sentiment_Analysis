@@ -1,5 +1,5 @@
 \begin{figure}[t]\centering\begin{tikzpicture}
 \begin{axis}[width=\columnwidth,height=4.8cm,xmode=log,log basis x=2,xtick={500,1000,2000,4000,8000},xticklabels={500,1000,2000,4000,8000},xlabel={Labeled training reviews},ylabel={Mean training + validation time (s)},grid=major]
-\addplot+[orange,mark=*] coordinates {(500,7.2800) (1000,10.0000) (2000,15.4600) (4000,26.7000) (8000,48.0400)};\addlegendentry{Character LSTM}
-\addplot+[teal,mark=square*] coordinates {(500,8.5428) (1000,13.2028) (2000,22.7785) (4000,42.0066) (8000,82.1812)};\addlegendentry{KLUE BERT}
+\addplot+[orange,mark=*] coordinates {(500,7.3400) (1000,10.0600) (2000,15.5000) (4000,25.9200) (8000,47.2600)};\addlegendentry{Character LSTM}
+\addplot+[teal,mark=square*] coordinates {(500,8.6336) (1000,13.2276) (2000,22.7843) (4000,42.1747) (8000,81.9919)};\addlegendentry{KLUE BERT}
 \end{axis}\end{tikzpicture}\caption{Mean runtime per configuration over five seeds on the RTX 5060 Ti.}\label{fig:runtime-legacy}\end{figure}

@@ -7,7 +7,8 @@ import torch
 
 from sentiment_project.models.baseline import load
 from sentiment_project.evaluation.learning_curve import nested_subsets
-from sentiment_project.models.lstm import CHECKPOINT, PAD, UNK, build_vocab, collate, encode, load_checkpoint, scores
+from sentiment_project.models.lstm import (CHECKPOINT, PAD, UNK, SentimentLSTM, build_vocab,
+                                           collate, encode, load_checkpoint, scores)
 
 
 class LSTMChecks(unittest.TestCase):
@@ -41,6 +42,15 @@ class LSTMChecks(unittest.TestCase):
         accuracy, macro_f1 = scores([0, 0, 1, 1], [0, 1, 1, 1])
         self.assertAlmostEqual(accuracy, 0.75)
         self.assertAlmostEqual(macro_f1, (2 / 3 + 0.8) / 2)
+
+    def test_tunable_lstm_shapes(self):
+        tokens = torch.tensor([[2, 3, 4], [2, 3, PAD]])
+        lengths = torch.tensor([3, 2])
+        for layers, bidirectional, dropout in ((1, False, 0.0), (1, True, 0.2), (2, True, 0.3)):
+            model = SentimentLSTM(10, embedding_size=8, hidden_size=6, num_layers=layers,
+                                  bidirectional=bidirectional, dropout=dropout)
+            self.assertEqual(model(tokens, lengths).shape, (2, 2))
+            self.assertEqual(model.classifier.in_features, 12 if bidirectional else 6)
 
     def test_saved_model_ignores_extra_padding(self):
         model, saved = load_checkpoint(os.environ.get("SENTIMENT_CHECKPOINT", CHECKPOINT))

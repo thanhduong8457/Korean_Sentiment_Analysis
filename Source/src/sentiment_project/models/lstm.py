@@ -49,17 +49,25 @@ def collate(rows, vocab):
 
 
 class SentimentLSTM(nn.Module):
-    def __init__(self, vocab_size, embedding_size=EMBEDDING_SIZE, hidden_size=HIDDEN_SIZE):
+    def __init__(self, vocab_size, embedding_size=EMBEDDING_SIZE, hidden_size=HIDDEN_SIZE,
+                 num_layers=1, bidirectional=False, dropout=0.0):
         super().__init__()
         self.embedding = nn.Embedding(vocab_size, embedding_size, padding_idx=PAD)
-        self.lstm = nn.LSTM(embedding_size, hidden_size, batch_first=True)
-        self.classifier = nn.Linear(hidden_size, 2)
+        self.lstm = nn.LSTM(embedding_size, hidden_size, num_layers=num_layers,
+                            batch_first=True, bidirectional=bidirectional,
+                            dropout=dropout if num_layers > 1 else 0.0)
+        self.output_dropout = nn.Dropout(dropout)
+        self.classifier = nn.Linear(hidden_size * (2 if bidirectional else 1), 2)
 
     def forward(self, tokens, lengths):
         embedded = self.embedding(tokens)
         packed = pack_padded_sequence(embedded, lengths.cpu(), batch_first=True, enforce_sorted=False)
         _, (hidden, _) = self.lstm(packed)
-        return self.classifier(hidden[-1])
+        if self.lstm.bidirectional:
+            representation = torch.cat((hidden[-2], hidden[-1]), dim=1)
+        else:
+            representation = hidden[-1]
+        return self.classifier(self.output_dropout(representation))
 
 
 def scores(gold, predicted):
@@ -89,7 +97,9 @@ def evaluate(model, loader):
 
 def load_checkpoint(path=CHECKPOINT):
     saved = torch.load(path, map_location="cpu", weights_only=True)
-    model = SentimentLSTM(len(saved["vocab"]) + 2, saved["embedding_size"], saved["hidden_size"])
+    model = SentimentLSTM(len(saved["vocab"]) + 2, saved["embedding_size"], saved["hidden_size"],
+                          saved.get("num_layers", 1), saved.get("bidirectional", False),
+                          saved.get("dropout", 0.0))
     model.load_state_dict(saved["state_dict"])
     model.eval()
     return model, saved

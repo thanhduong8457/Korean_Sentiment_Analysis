@@ -1,7 +1,23 @@
 {
   "status": "complete_validation_only",
-  "source_run": "full_20261123T020815435404Z",
+  "source_run": "full_20261123T074630772593Z",
   "source_manifest_sha256": "961ae22b599f1bf0c6dc177e813ab32fd080e466e0e75bf1a6efb313576889a6",
+  "lstm_tuning_run": "lstm_tuning_20261123T141858186204Z",
+  "lstm_tuning_manifest_sha256": "7fa860b77254e6c7998aec897417ab391e9a427b080038d297b383c73eb561dd",
+  "lstm_tuning_winner": {
+    "name": "stacked128",
+    "embedding_size": 128,
+    "hidden_size": 128,
+    "num_layers": 2,
+    "bidirectional": false,
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "mean_val_accuracy": 0.7792,
+    "sd_val_accuracy": 0.0030536862969205167,
+    "mean_val_macro_f1": 0.77898,
+    "sd_val_macro_f1": 0.0029953296980466363,
+    "mean_train_seconds": 79.32
+  },
   "split_sha256": {
     "train": "5e4acf323e8d3c970a81da4fae23efa137b41da680bb49aecf33f81beb922beb",
     "validation": "fc1ea0baef43e600fda3ef414efffefddd1a557dbbc4e45031563e2602920710",

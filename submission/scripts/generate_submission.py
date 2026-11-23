@@ -286,7 +286,7 @@ def validation_confusions(run_dir, manifest, device):
 
 
 def export_legacy_artifacts(run_dir, manifest, summary, baseline, lstm_rows,
-                            transformer_rows, confusions):
+                            transformer_rows, confusions, tuning_dir, tuning_manifest):
     """Keep the legacy result bundle synchronized with the current full run."""
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
     baseline_record = json.loads((run_dir / "baseline.json").read_text(encoding="utf-8"))
@@ -342,6 +342,9 @@ def export_legacy_artifacts(run_dir, manifest, summary, baseline, lstm_rows,
 
     provenance = {"status": "complete_validation_only", "source_run": run_dir.name,
                   "source_manifest_sha256": sha256(run_dir / "manifest.json"),
+                  "lstm_tuning_run": tuning_dir.name,
+                  "lstm_tuning_manifest_sha256": sha256(tuning_dir / "manifest.json"),
+                  "lstm_tuning_winner": tuning_manifest["winner"],
                   "split_sha256": manifest["split_sha256"], "validation_reviews": 2000,
                   "seeds": manifest["config"]["seeds"], "train_sizes": manifest["config"]["train_sizes"],
                   "test_scored": False,
@@ -372,6 +375,34 @@ def appendix_table(seeds, sizes, lstm, transformer):
             lines.append(row + " \\\\")
     lines += ["\\bottomrule", "\\end{tabular}", "\\end{table}", ""]
     (SUBMISSION / "tables" / "seed_results.tex").write_text("\n".join(lines), encoding="utf-8")
+
+
+def tuning_table(tuning_dir, baseline, original_lstm):
+    manifest = json.loads((tuning_dir / "manifest.json").read_text(encoding="utf-8"))
+    if manifest["status"] != "complete_validation_only" or manifest.get("test_scored") is not False:
+        raise ValueError("A completed validation-only LSTM tuning run is required")
+    summaries = read_csv(tuning_dir / "verification_summary.csv")
+    lines = [
+        r"\begin{table}[t]",
+        r"\caption{Five-seed validation results for the three finalists from the 12-configuration LSTM screen. The original full-grid LSTM and deterministic baseline are included as references.}",
+        r"\label{tab:lstm-tuning}",
+        r"\centering\small",
+        r"\begin{tabular}{lcc}",
+        r"\toprule",
+        r"Configuration & Macro-F1 & Mean time (s) \\",
+        r"\midrule",
+        f"Original LSTM (32/64, 1 layer) & ${original_lstm['lstm_mean']:.4f} \\pm {original_lstm['lstm_sd']:.4f}$ & {original_lstm['lstm_time']:.1f} \\\\",
+    ]
+    labels = {
+        "stacked128": "128/128, 2 layers, dropout 0.3",
+        "emb64": "64/64, 1 layer",
+        "bilstm128_lr_high": "128/128 bidirectional, LR 0.002",
+    }
+    for row in summaries:
+        lines.append(f"{labels[row['name']]} & ${float(row['mean_val_macro_f1']):.4f} \\pm {float(row['sd_val_macro_f1']):.4f}$ & {float(row['mean_train_seconds']):.1f} \\\\")
+    lines += [f"Naive Bayes & {baseline:.4f} & -- \\\\", r"\bottomrule", r"\end{tabular}", r"\end{table}", ""]
+    (SUBMISSION / "tables" / "lstm_tuning_results.tex").write_text("\n".join(lines), encoding="utf-8")
+    return manifest, summaries
 
 
 def rgb(value):
@@ -425,7 +456,7 @@ def add_picture(slide, filename, x, y, w, h=None):
                                     height=Inches(h) if h else None)
 
 
-def make_deck(summary, baseline, confusions, manifest):
+def make_deck(summary, baseline, confusions, manifest, tuning_manifest, tuning_summaries):
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
@@ -435,7 +466,7 @@ def make_deck(summary, baseline, confusions, manifest):
     accent = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.7), Inches(0.9), Inches(0.08), Inches(5.2))
     accent.fill.solid(); accent.fill.fore_color.rgb = rgb(TEAL); accent.line.fill.background()
     text_box(slide, 1.1, 1.2, 11.2, 1.7, "Korean movie-review\nsentiment analysis", 40, WHITE, True)
-    text_box(slide, 1.1, 3.2, 11, 0.55, "Full five-seed validation results · LSTM vs pretrained KLUE BERT", 23, "#D7E9E6")
+    text_box(slide, 1.1, 3.2, 11, 0.55, "Five-seed validation results · learning curves and LSTM tuning", 23, "#D7E9E6")
     text_box(slide, 1.1, 5.65, 11, 0.4, "Practical Machine Learning term project · 23 November 2026", 15, "#B9CFD0")
 
     slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "Research question: can data erase a pretrained head start?", 2)
@@ -492,24 +523,31 @@ def make_deck(summary, baseline, confusions, manifest):
     box(slide, 10.05, 1.65, 2.45, 3.65, "BERT · 500", f"{first['bert_mean']:.3f}", PALE_TEAL, TEAL, TEAL, INK, 20, 42)
     text_box(slide, 0.9, 5.75, 11.5, 0.55, "Interpretation: the comparison includes BERT's pretraining advantage; it does not isolate architecture alone.", 17, SLATE, False, PP_ALIGN.CENTER)
 
-    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "Quality versus per-configuration training time", 10)
+    winner = tuning_manifest["winner"]
+    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "Tuning improves the LSTM—but does not reverse the baseline result", 10)
+    box(slide, 0.7, 1.55, 3.65, 3.75, "Original LSTM", f"32-d embedding · 64 hidden\n1 layer\n\n{last['lstm_mean']:.4f} ± {last['lstm_sd']:.4f}", fill="#FFF7EA", edge=GOLD, title_color=GOLD, body_size=18)
+    box(slide, 4.85, 1.55, 3.65, 3.75, "Best tuned LSTM", f"128-d embedding · 128 hidden\n2 layers · dropout 0.3\n\n{winner['mean_val_macro_f1']:.4f} ± {winner['sd_val_macro_f1']:.4f}", fill=PALE_TEAL, edge=TEAL, title_color=TEAL, body_size=18)
+    box(slide, 9.0, 1.55, 3.65, 3.75, "Naive Bayes", f"Character bigrams + trigrams\nDeterministic\n\n{baseline:.4f}", fill=WHITE, edge=NAVY, title_color=NAVY, body_size=18)
+    text_box(slide, 0.9, 5.65, 11.5, 0.65, "12 configurations screened on seed 2028 · top 3 verified on five seeds · held-out test untouched", 17, SLATE, False, PP_ALIGN.CENTER)
+
+    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "Quality versus per-configuration training time", 11)
     add_picture(slide, "speed_quality_full.png", 0.7, 1.35, 8.75)
     box(slide, 9.65, 1.8, 2.8, 1.65, "At 8,000", f"LSTM {last['lstm_time']:.1f}s\nBERT {last['bert_time']:.1f}s", fill=WHITE, edge=TEAL, body_size=18)
     box(slide, 9.65, 3.8, 2.8, 1.65, "Machine", "RTX 5060 Ti\nCUDA mixed precision", fill=PALE_TEAL, edge=TEAL, body_size=17)
     text_box(slide, 9.7, 5.8, 2.7, 0.45, "Times include validation each epoch.", 13, SLATE, False, PP_ALIGN.CENTER)
 
-    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "At 8,000 reviews, BERT reduces both validation error types", 11)
+    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "At 8,000 reviews, BERT reduces both validation error types", 12)
     add_picture(slide, "validation_confusions_full.png", 0.85, 1.45, 8.7)
     box(slide, 9.75, 1.85, 2.6, 1.6, "LSTM", "~23% errors\nper true class", fill="#FFF7EA", edge=GOLD, title_color=GOLD, body_size=18)
     box(slide, 9.75, 3.75, 2.6, 1.6, "KLUE BERT", "11% negative\n16% positive", fill=PALE_TEAL, edge=TEAL, title_color=TEAL, body_size=18)
     text_box(slide, 9.75, 5.7, 2.6, 0.5, "Validation only · averaged over five seeds", 13, SLATE, False, PP_ALIGN.CENTER)
 
-    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "What the completed validation grid answers", 12)
+    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "What the completed validation evidence answers", 13)
     box(slide, 0.7, 1.55, 3.85, 4.6, "1 · Data helps both", "LSTM gains 14.6 points; BERT gains 4.0 points from 500 to 8,000 reviews.", fill=WHITE, edge=NAVY, body_size=18)
     box(slide, 4.75, 1.55, 3.85, 4.6, "2 · BERT stays ahead", "The paired advantage narrows from 20.3 to 9.7 macro-F1 points but remains positive for every seed and size.", fill=PALE_TEAL, edge=TEAL, body_size=18)
-    box(slide, 8.8, 1.55, 3.85, 4.6, "3 · Variability is small", "At 8,000 reviews, SD is 0.0090 for LSTM and 0.0023 for BERT.", fill="#FFF7EA", edge=GOLD, body_size=18)
+    box(slide, 8.8, 1.55, 3.85, 4.6, "3 · Tuning helps modestly", "The best tuned LSTM gains 1.06 points and lowers SD to 0.0030, but remains 3.90 points below Naive Bayes.", fill="#FFF7EA", edge=GOLD, body_size=18)
 
-    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "What remains behind the one-time test gate", 13)
+    slide = prs.slides.add_slide(blank); set_background(slide); header(slide, "What remains behind the one-time test gate", 14)
     box(slide, 0.8, 1.55, 3.7, 4.6, "Held-out quality", "Accuracy and macro-F1 on the same 2,000 unseen reviews\n\nFinal confusion counts and inference time", fill=WHITE, edge=NAVY, body_size=17)
     box(slide, 4.82, 1.55, 3.7, 4.6, "Language subgroups", "Negation and contrast cue counts\n\nDescriptive subgroup macro-F1", fill=WHITE, edge=TEAL, body_size=17)
     box(slide, 8.84, 1.55, 3.7, 4.6, "Human review", "Read 40 sampled errors\n\nDistinguish model errors, ambiguity, and possible rating-label mismatch", fill="#FFF7EA", edge=GOLD, title_color=GOLD, body_size=17)
@@ -517,7 +555,7 @@ def make_deck(summary, baseline, confusions, manifest):
     slide = prs.slides.add_slide(blank); set_background(slide, NAVY)
     text_box(slide, 0.9, 0.9, 11.5, 0.7, "Conclusion", 34, WHITE, True)
     text_box(slide, 0.95, 2.0, 11.3, 1.35, "Pretraining behaves like a strong head start:\nmore labeled data narrows the gap, but does not close it.", 31, "#D7E9E6", True, PP_ALIGN.CENTER, MSO_ANCHOR.MIDDLE)
-    text_box(slide, 1.2, 4.35, 10.9, 0.8, "At 8,000 reviews: KLUE BERT 0.8657 ± 0.0023 · LSTM 0.7684 ± 0.0090", 21, WHITE, False, PP_ALIGN.CENTER)
+    text_box(slide, 1.2, 4.2, 10.9, 1.0, "At 8,000 reviews: KLUE BERT 0.8657 · tuned LSTM 0.7790 · Naive Bayes 0.8180", 21, WHITE, False, PP_ALIGN.CENTER)
     text_box(slide, 1.2, 5.55, 10.9, 0.5, "Next scientific step: freeze this run, then open the held-out test exactly once.", 17, "#B9CFD0", False, PP_ALIGN.CENTER)
 
     output = SUBMISSION / "full_pipeline_presentation_2026-11-23.pptx"
@@ -528,9 +566,11 @@ def make_deck(summary, baseline, confusions, manifest):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("run_dir", type=Path)
+    parser.add_argument("--tuning-dir", type=Path, required=True)
     parser.add_argument("--device", choices=("cpu", "cuda", "mps", "auto"), default="auto")
     args = parser.parse_args()
     run_dir = args.run_dir.resolve()
+    tuning_dir = args.tuning_dir.resolve()
     manifest = json.loads((run_dir / "manifest.json").read_text(encoding="utf-8"))
     if manifest["status"] != "complete_validation_only" or manifest["mode"] != "full":
         raise ValueError("A completed full validation run is required")
@@ -549,9 +589,10 @@ def main():
     confusions = validation_confusions(run_dir, manifest, device)
     confusion_figure(confusions)
     appendix_table(seeds, sizes, lstm, transformer)
+    tuning_manifest, tuning_summaries = tuning_table(tuning_dir, baseline, summary[-1])
     export_legacy_artifacts(run_dir, manifest, summary, baseline, lstm_rows,
-                            transformer_rows, confusions)
-    output = make_deck(summary, baseline, confusions, manifest)
+                            transformer_rows, confusions, tuning_dir, tuning_manifest)
+    output = make_deck(summary, baseline, confusions, manifest, tuning_manifest, tuning_summaries)
     print(f"Generated figures in {FIGURES}")
     print(f"Generated presentation: {output}")
 

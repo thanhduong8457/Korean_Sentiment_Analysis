@@ -29,17 +29,20 @@ Show the within-seed BERT-minus-LSTM gap. It narrows monotonically from 20.33 to
 ## 9. Data efficiency
 Compare LSTM at 8,000 (0.768), Naive Bayes at 8,000 (0.818), and BERT at 500 (0.826). Interpret this as complete-system data efficiency, not architecture alone.
 
-## 10. Quality versus time
+## 10. LSTM tuning
+Twelve configurations were screened on seed 2028 and the top three were verified over five seeds. The selected two-layer 128/128 model with dropout 0.3 reaches 0.7790 ± 0.0030, improving on the original 0.7684 ± 0.0090 but remaining below Naive Bayes at 0.8180.
+
+## 11. Quality versus time
 At 8,000 reviews, mean time is 48.0 seconds for LSTM and 82.2 seconds for BERT on this GPU. BERT pretraining time is excluded.
 
-## 11. Validation confusion patterns
+## 12. Validation confusion patterns
 At 8,000 reviews, the five-seed average LSTM error rates are 20.6% for true negatives and 25.7% for true positives. BERT reduces them to 10.7% and 16.1%. These are validation-selected checkpoints, not held-out estimates.
 
-## 12. Answers from the grid
-Data helps both; BERT stays ahead; BERT is more stable at 8,000 reviews (SD 0.0023 versus 0.0090).
+## 13. Answers from the validation evidence
+Data helps both; BERT stays ahead; LSTM tuning yields a modest 1.06-point improvement but does not reverse the Naive Bayes comparison.
 
-## 13. Remaining test gate
+## 14. Remaining test gate
 Held-out metrics, negation/contrast subgroup results, and the manual review of 40 errors remain pending until the settings are frozen and the one-time evaluator is intentionally run.
 
-## 14. Conclusion
-Pretraining behaves like a strong head start. More labels let the LSTM catch up partially, but the 8,000-review experiment does not close the gap.
+## 15. Conclusion
+Pretraining behaves like a strong head start. More labels and LSTM tuning help, but neither closes the observed gap. The tuning result remains validation-only.
