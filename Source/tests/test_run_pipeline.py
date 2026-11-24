@@ -65,6 +65,11 @@ class ConfigChecks(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "differ from dataset_manifest"):
                     run_pipeline.audit_splits()
 
+    def test_split_audit_explains_incomplete_data(self):
+        with patch.object(run_pipeline.baseline, "load", return_value=[]):
+            with self.assertRaisesRegex(ValueError, "train split has 0 rows; expected 8000"):
+                run_pipeline.audit_splits()
+
 
 if __name__ == "__main__":
     unittest.main()

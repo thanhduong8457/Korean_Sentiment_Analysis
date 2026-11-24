@@ -1,7 +1,7 @@
 """Run the implemented validation pipeline with isolated quick or full outputs."""
 
-import csv
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -28,31 +28,45 @@ def config_for(mode):
     if mode not in ("quick", "full"):
         raise ValueError("MODE must be quick or full")
     config = json.loads((SOURCE / "configs" / f"{mode}.json").read_text(encoding="utf-8"))
-    if not (isinstance(config["epochs"], int) and config["epochs"] > 0
-            and len(config["seeds"]) >= 2 and len(set(config["seeds"])) == len(config["seeds"])
-            and all(isinstance(seed, int) for seed in config["seeds"])
-            and config["train_sizes"] == sorted(set(config["train_sizes"]))
-            and all(isinstance(size, int) and 0 < size <= 8000 and size % 2 == 0 for size in config["train_sizes"])
-            and config["device"] in ("cpu", "auto", "cuda", "mps")):
+    valid_training = (
+        isinstance(config["epochs"], int) and config["epochs"] > 0
+        and len(config["seeds"]) >= 2
+        and all(isinstance(seed, int) for seed in config["seeds"])
+        and len(set(config["seeds"])) == len(config["seeds"])
+        and config["train_sizes"] == sorted(set(config["train_sizes"]))
+        and all(isinstance(size, int) and 0 < size <= 8000 and size % 2 == 0
+                for size in config["train_sizes"])
+        and config["device"] in ("cpu", "auto", "cuda", "mps")
+    )
+    if not valid_training:
         raise ValueError(f"Invalid {mode} configuration")
-    if not (config.get("transformer_model") == "klue/bert-base"
-                                and isinstance(config.get("transformer_epochs"), int) and config["transformer_epochs"] > 0
-                                and isinstance(config.get("transformer_batch_size"), int) and config["transformer_batch_size"] > 0
-                                and 0 < config.get("transformer_learning_rate", 0) < 1
-                                and isinstance(config.get("transformer_max_length"), int) and config["transformer_max_length"] > 0
-                                and config.get("mixed_precision", "auto") in ("auto", True, False)):
+    valid_transformer = (
+        config.get("transformer_model") == "klue/bert-base"
+        and isinstance(config.get("transformer_epochs"), int) and config["transformer_epochs"] > 0
+        and isinstance(config.get("transformer_batch_size"), int) and config["transformer_batch_size"] > 0
+        and 0 < config.get("transformer_learning_rate", 0) < 1
+        and isinstance(config.get("transformer_max_length"), int) and config["transformer_max_length"] > 0
+        and config.get("mixed_precision", "auto") in ("auto", True, False)
+    )
+    if not valid_transformer:
         raise ValueError("Invalid Transformer configuration")
     return config
 
 
 def audit_splits():
     rows = {name: baseline.load(name) for name in ("train", "validation", "test")}
-    assert [len(rows[name]) for name in rows] == [8000, 2000, 2000]
+    expected_sizes = {"train": 8000, "validation": 2000, "test": 2000}
     for name, group in rows.items():
-        assert {row["label"] for row in group} == {"0", "1"}
-        assert sum(row["label"] == "0" for row in group) == len(group) // 2
-    assert len({row["document"] for group in rows.values() for row in group}) == 12000
-    assert len({row["id"] for group in rows.values() for row in group}) == 12000
+        if len(group) != expected_sizes[name]:
+            raise ValueError(f"{name} split has {len(group)} rows; expected {expected_sizes[name]}")
+        if {row["label"] for row in group} != {"0", "1"} or sum(
+            row["label"] == "0" for row in group
+        ) != len(group) // 2:
+            raise ValueError(f"{name} split is not balanced across labels 0 and 1")
+    all_rows = [row for group in rows.values() for row in group]
+    for field in ("document", "id"):
+        if len({row[field] for row in all_rows}) != len(all_rows):
+            raise ValueError(f"Split {field} values are not disjoint")
     hashes = {name: hashlib.sha256((SOURCE / "data" / f"{name}.tsv").read_bytes()).hexdigest() for name in rows}
     manifest = json.loads((SOURCE / "data/dataset_manifest.json").read_text(encoding="utf-8"))
     if any(manifest["splits"][name]["sha256"] != digest for name, digest in hashes.items()):

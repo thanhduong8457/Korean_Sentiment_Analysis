@@ -558,7 +558,7 @@ def make_deck(summary, baseline, confusions, manifest, tuning_manifest, tuning_s
     text_box(slide, 1.2, 4.2, 10.9, 1.0, "At 8,000 reviews: KLUE BERT 0.8657 · tuned LSTM 0.7790 · Naive Bayes 0.8180", 21, WHITE, False, PP_ALIGN.CENTER)
     text_box(slide, 1.2, 5.55, 10.9, 0.5, "Next scientific step: freeze this run, then open the held-out test exactly once.", 17, "#B9CFD0", False, PP_ALIGN.CENTER)
 
-    output = SUBMISSION / "full_pipeline_presentation_2026-11-23.pptx"
+    output = SUBMISSION / "validation_results_generated.pptx"
     prs.save(output)
     return output
 
