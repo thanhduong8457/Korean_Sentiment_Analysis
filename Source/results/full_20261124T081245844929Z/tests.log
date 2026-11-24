@@ -1,0 +1,63 @@
+Exported paper results from /tmp/tmpj3jg2zdp/full_fixture
+Exported paper results from /tmp/tmpj3jg2zdp/full_fixture
+Run directory: /tmp/tmp40ww0xmu/run
+baseline val_macro_f1=0.5000
+Run directory: /tmp/tmp40ww0xmu/run
+Completed quick validation pipeline: /tmp/tmp40ww0xmu/run
+transformer seed=2028 n=4 val_macro_f1=0.3333 seconds=0.1
+transformer seed=2029 n=4 val_macro_f1=0.3333 seconds=0.1
+test_character_ngrams (test_baseline.BaselineTests.test_character_ngrams) ... ok
+test_metrics (test_baseline.BaselineTests.test_metrics) ... ok
+test_changed_dataset_manifest_blocks_final_test (test_final_evaluate.FinalEvaluationChecks.test_changed_dataset_manifest_blocks_final_test) ... ok
+test_changed_nested_model_code_blocks_final_test (test_final_evaluate.FinalEvaluationChecks.test_changed_nested_model_code_blocks_final_test) ... ok
+test_confusion_counts (test_final_evaluate.FinalEvaluationChecks.test_confusion_counts) ... ok
+test_quick_run_cannot_open_test_gate (test_final_evaluate.FinalEvaluationChecks.test_quick_run_cannot_open_test_gate) ... ok
+test_metrics (test_lstm.LSTMChecks.test_metrics) ... ok
+test_nested_samples_vary_by_seed (test_lstm.LSTMChecks.test_nested_samples_vary_by_seed) ... ok
+test_padding_lengths_and_labels (test_lstm.LSTMChecks.test_padding_lengths_and_labels) ... ok
+test_saved_model_ignores_extra_padding (test_lstm.LSTMChecks.test_saved_model_ignores_extra_padding) ... ok
+test_train_only_vocabulary_and_unknown (test_lstm.LSTMChecks.test_train_only_vocabulary_and_unknown) ... ok
+test_tunable_lstm_shapes (test_lstm.LSTMChecks.test_tunable_lstm_shapes) ... ok
+test_full_export_uses_only_completed_test_results (test_paper_export.PaperExportTests.test_full_export_uses_only_completed_test_results) ... ok
+test_incomplete_run_is_rejected (test_paper_export.PaperExportTests.test_incomplete_run_is_rejected) ... ok
+test_git_checkout_initializes_submodule (test_prepare_data.DatasetSetupChecks.test_git_checkout_initializes_submodule) ... ok
+test_manifest_records_current_sources_and_splits (test_prepare_data.DatasetSetupChecks.test_manifest_records_current_sources_and_splits) ... ok
+test_missing_dataset_is_cloned_at_frozen_revision (test_prepare_data.DatasetSetupChecks.test_missing_dataset_is_cloned_at_frozen_revision) ... ok
+test_missing_splits_trigger_preparation (test_prepare_data.DatasetSetupChecks.test_missing_splits_trigger_preparation) ... ok
+test_partial_splits_are_not_overwritten (test_prepare_data.DatasetSetupChecks.test_partial_splits_are_not_overwritten) ... ok
+test_frozen_code_paths_exist (test_run_pipeline.ConfigChecks.test_frozen_code_paths_exist) ... ok
+test_missing_pretrained_model_stops_before_split_audit (test_run_pipeline.ConfigChecks.test_missing_pretrained_model_stops_before_split_audit) ... ok
+test_quick_mode_has_small_pretrained_cpu_budget (test_run_pipeline.ConfigChecks.test_quick_mode_has_small_pretrained_cpu_budget) ... ok
+test_separate_stage_records_completion_and_refuses_repeat (test_run_pipeline.ConfigChecks.test_separate_stage_records_completion_and_refuses_repeat) ... ok
+test_split_audit_rejects_manifest_hash_mismatch (test_run_pipeline.ConfigChecks.test_split_audit_rejects_manifest_hash_mismatch) ... ok
+test_negation_and_contrast_examples (test_subgroups.SubgroupChecks.test_negation_and_contrast_examples) ... ok
+test_local_synthetic_model_wires_training_and_prediction (test_transformer.TransformerChecks.test_local_synthetic_model_wires_training_and_prediction) ... 
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 636.66it/s]
+
+Loading weights:   0%|          | 0/25 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 25/25 [00:00<00:00, 2636.87it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1076.01it/s]
+
+Loading weights:   0%|          | 0/25 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 25/25 [00:00<00:00, 2591.32it/s]
+
+Loading weights:   0%|          | 0/25 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 25/25 [00:00<00:00, 2598.70it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 963.54it/s]
+
+Loading weights:   0%|          | 0/25 [00:00<?, ?it/s]
+Loading weights: 100%|██████████| 25/25 [00:00<00:00, 2479.49it/s]
+
+Writing model shards:   0%|          | 0/1 [00:00<?, ?it/s]
+Writing model shards: 100%|██████████| 1/1 [00:00<00:00, 1065.63it/s]
+ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 1.334s
+
+OK

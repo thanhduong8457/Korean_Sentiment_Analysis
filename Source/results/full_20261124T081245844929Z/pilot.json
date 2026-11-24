@@ -1,0 +1,7 @@
+{
+  "seed": 2028,
+  "epochs": 20,
+  "best_epoch": 10,
+  "val_accuracy": 0.705,
+  "val_macro_f1": 0.7048155096935584
+}
