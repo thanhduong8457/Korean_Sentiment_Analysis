@@ -10,6 +10,7 @@ This project compares a character LSTM trained from scratch with pretrained KLUE
 | [`Source/configs/`](Source/configs/) | Quick and full experiment budgets |
 | [`docs/lstm_pipeline_walkthrough.md`](docs/lstm_pipeline_walkthrough.md) | Character LSTM path through one review |
 | [`docs/transformer_pipeline_walkthrough.md`](docs/transformer_pipeline_walkthrough.md) | KLUE BERT path through the same review |
+| [`docs/inference_app.md`](docs/inference_app.md) | Run the interactive local inference app |
 | [`submission/README.md`](submission/README.md) | Paper, figures, presentation, and result provenance |
 
 ## Run
