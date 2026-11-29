@@ -1,6 +1,6 @@
 # 20-slide main presentation and detailed appendix
 
-Source deck: `full_presentation_2.pptx`. Revised deck: `full_presentation_20_slides_with_appendix_2026-11-29_verified.pptx`. The main presentation ends at slide 20; slides 21–40 are a detailed implementation appendix. The outline is also shown on slide 2.
+Source deck: `full_presentation_2.pptx`. Revised deck: `full_presentation_20_slides_with_appendix_humanized_2026-11-29.pptx`. The main presentation ends at slide 20; slides 21–40 are a detailed implementation appendix. The outline is also shown on slide 2.
 
 | Slide | Main story | Source slide |
 |---|---|---:|
