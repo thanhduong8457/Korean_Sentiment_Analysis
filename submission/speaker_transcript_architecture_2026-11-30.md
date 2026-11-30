@@ -36,11 +36,11 @@ Naive Bayes is our character n-gram reference. The original LSTM builds a vocabu
 
 ## Slide 9 — Character LSTM path
 
-Here is one review moving through the tuned LSTM. We first turn its 22 characters into vocabulary IDs. An embedding layer gives each ID 128 learned values. The LSTM reads the real character sequence and passes its final state to a two-class classifier. This is a walkthrough of one saved checkpoint. The five-seed scores later in the talk come from repeated validation runs, not from this single example.
+This slide follows one review through the tuned character LSTM. A vocabulary built from its training data turns each character into an ID, and a trainable embedding gives each ID 128 values. We pack the real sequence before it enters two forward LSTM layers, each with 128 hidden units. Dropout of 0.3 applies between the layers during training. The classifier takes the final hidden state from the second layer, applies output dropout, and produces two sentiment logits. The original learning-curve LSTM is smaller: it has 32-dimensional embeddings, 64 hidden units, and one layer.
 
 ## Slide 10 — Transformer path
 
-BERT takes the same Korean review through its own subword tokenizer. The tokenizer adds special tokens, and the model combines token, position, and sequence-type embeddings. Twelve encoder layers let each token use context from the rest of the review. The pooled CLS representation then feeds a two-class head. We fine-tune the pretrained encoder and head together. The detailed token IDs, attention shapes, and one checkpoint prediction are in the appendix.
+KLUE BERT reads the same review with its pretrained subword tokenizer. It adds token, position, and token-type embeddings, each 768 values wide. The sequence passes through twelve bidirectional encoder layers. Each layer has twelve attention heads of 64 values and a feed-forward block that expands from 768 to 3,072 and back. BERT pools the final CLS representation, then dropout and a linear head produce two sentiment logits. The encoder and head are fine-tuned together. The appendix shows the token IDs, attention shapes, and one checkpoint prediction.
 
 ## Slide 11 — Learning curves
 

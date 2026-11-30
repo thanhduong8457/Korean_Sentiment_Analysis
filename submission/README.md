@@ -1,6 +1,6 @@
 # Paper and presentation
 
-`main.tex` is the project paper. Its validation and test tables come from completed run artifacts. `RESULTS_PROVENANCE.md` records the source runs and split hashes. [`full_pipeline_presentation_2026-11-23.pptx`](full_pipeline_presentation_2026-11-23.pptx) is the reviewed 39-slide presentation; each slide has speaker notes that serve as its transcript. See the [slide map](presentation.md) for its sections and model provenance.
+`main.tex` is the project paper. Its validation and test tables come from completed run artifacts. `RESULTS_PROVENANCE.md` records the source runs and split hashes. [`full_presentation_20_slides_with_appendix_architecture_verified_2026-11-30.pptx`](full_presentation_20_slides_with_appendix_architecture_verified_2026-11-30.pptx) is the current 20-slide main presentation with a 20-slide technical appendix. Slides 9 and 10 explain the tuned LSTM and KLUE BERT architectures. All slides have speaker notes, also available in [`speaker_transcript_architecture_2026-11-30.md`](speaker_transcript_architecture_2026-11-30.md). See the [current slide outline](presentation_20_slide_outline.md).
 
 From the project root, `csh scripts/run_all.csh quick` or `csh scripts/run_all.csh full` exports the completed validation run automatically. To export an existing completed run manually:
 
