@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "run": "full_20261124T081245844929Z",
+  "split_sha256": {
+    "train": "5e4acf323e8d3c970a81da4fae23efa137b41da680bb49aecf33f81beb922beb",
+    "validation": "fc1ea0baef43e600fda3ef414efffefddd1a557dbbc4e45031563e2602920710",
+    "test": "55f1bcc4c62fd10553cc77961ec8ef09330c6b2df3118142f6ab64b42725ee53"
+  },
+  "code_sha256": {
+    "models/baseline.py": "53841f139d1226a0591b802b0894a1bcfadbe37277199dd7e89dfad7279e2d47",
+    "evaluation/learning_curve.py": "12d6688b062bb4ec9a88d62a3a8126a63c7e5f5feadbb5151988ab2b43887557",
+    "models/lstm.py": "9db381c0db57eea0af72948cf5db501bba0944096ef4bbf9448cc860ca862afe",
+    "models/transformer.py": "f0cfbbbe2cea4430378cff88210409a400e1a6a95c59127057c447cd1ec4a089",
+    "evaluation/subgroups.py": "d579e61acc21b80edcb5bcfddf4bf88f6f75798b3f92c064415b454124a91674"
+  },
+  "device": "cuda",
+  "review_status": "40 candidate errors selected; manual annotation pending"
+}

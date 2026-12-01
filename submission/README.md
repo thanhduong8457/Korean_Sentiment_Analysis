@@ -9,11 +9,11 @@ PYTHONPATH=Source/src .sentiment-env/bin/python -m sentiment_project.reporting.p
 bash submission/scripts/build.sh
 ```
 
-The exporter rejects incomplete grids and changed splits. After a completed full pretrained run, `sentiment_project.evaluation.final_evaluate` scores the held-out test once and re-exports test metrics, confusion counts, times, and subgroup scores. Fill in manual notes for the 40 selected errors and revise the discussion and presentation before submission.
+The exporter rejects incomplete grids and changed splits. The one-time evaluator has completed for `full_20261124T081245844929Z`; do not rerun it. Its `final_test/` directory contains test metrics, confusion counts, times, subgroup scores, and 40 error candidates. Fill in their manual notes before qualitative interpretation or submission.
 
-The current paper and deck use completed full run `full_20261123T074630772593Z` and validation-only LSTM tuning run `lstm_tuning_20261123T141858186204Z`. The full run has five seeds, five nested sizes, and 25 configurations for each neural model. The tuning run screens 12 LSTM settings and verifies three finalists over five seeds. No held-out test, subgroup, or manually reviewed error result is claimed.
+The paper's one-time held-out table uses completed full run `full_20261124T081245844929Z` and its original full-grid LSTM, Naive Bayes, and KLUE BERT checkpoints. Its validation figures were generated earlier from `full_20261123T074630772593Z`; the recorded validation scores match the chosen final run. Separate tuning results come from `lstm_tuning_20261123T141858186204Z` and `lstm_verify_all_20261201T004247959561Z` and have no held-out score. The 40 sampled errors await manual review. The existing presentation has not been updated with held-out results.
 
-The exported figures and tables are available in this checkout. The two source run directories named above are **not** available locally, so regeneration requires restoring them first. Then regenerate the figures, appendix table, and a separate 15-slide validation draft:
+The source runs are available locally. To regenerate the validation figures, appendix table, and a separate 15-slide validation draft:
 
 ```bash
 bash scripts/setup_env.sh

@@ -50,4 +50,4 @@ Re-evaluation of the saved 8,000-review checkpoints reproduces the recorded scor
 
 \section{Held-Out Test and Review Subgroups}
 \input{tables/test_results}
-The full validation grid is complete and its split and code hashes pass the final-evaluation gate, but the held-out test remains unopened. Consequently, this paper makes no held-out accuracy, confusion-matrix, negation/contrast subgroup, or qualitative error claims. Once settings are declared frozen, the one-time evaluator will score the same 2,000 unseen reviews, produce subgroup summaries, and select 40 error candidates for manual annotation.
+The one-time evaluator scored the same 2,000 held-out reviews using run \texttt{full\_20261124T081245844929Z}. Table results apply to its original full-grid LSTM, KLUE BERT, and Naive Bayes; they do not estimate held-out performance for the separately tuned 128/64 LSTM. The lexical subgroup results are descriptive, and the 40 selected error candidates still require manual annotation.

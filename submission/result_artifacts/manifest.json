@@ -39,5 +39,7 @@
     8000
   ],
   "test_scored": false,
-  "note": "All exported metrics and diagrams are validation-only; held-out test remains unopened."
+  "note": "These figures and validation metrics were generated from the older full run. Held-out test metrics are separately exported from full_20261124T081245844929Z; the tuned LSTM has no test result.",
+  "final_test_source_run": "full_20261124T081245844929Z",
+  "final_test_status": "complete"
 }
