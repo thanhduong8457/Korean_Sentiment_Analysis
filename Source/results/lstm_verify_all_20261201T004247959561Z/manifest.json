@@ -1,0 +1,162 @@
+{
+  "status": "complete_validation_only",
+  "scope": "all 12 configurations x five seeds; validation only",
+  "command": "PYTHONPATH=Source/src .sentiment-env/bin/python -m sentiment_project.evaluation.lstm_verify_all",
+  "started_utc": "2026-12-01T00:42:47.976829+00:00",
+  "host": "Daniel",
+  "platform": "Linux-6.18.33.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+  "accelerator": "NVIDIA GeForce RTX 5060 Ti",
+  "cuda_runtime": "13.2",
+  "torch": "2.14.1+cu132",
+  "python": "3.12.16",
+  "epochs": 20,
+  "batch_size": 32,
+  "seeds": [
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+  ],
+  "train_reviews": 8000,
+  "validation_reviews": 2000,
+  "split_sha256": {
+    "train": "5e4acf323e8d3c970a81da4fae23efa137b41da680bb49aecf33f81beb922beb",
+    "validation": "fc1ea0baef43e600fda3ef414efffefddd1a557dbbc4e45031563e2602920710"
+  },
+  "dataset_manifest_sha256": "6d3618bfc4dd61803245b8e6f0abe9b2cc47ab88c1fbcc98f754dec0c2ecb8db",
+  "code_sha256": {
+    "src/sentiment_project/evaluation/lstm_verify_all.py": "8e6df9b519ea8656599a6c0b1251b160e2492c8d83d1cde4831644db0d3086cb",
+    "src/sentiment_project/evaluation/lstm_tuning.py": "8505316a7f6401cd75db5de987d25fa1c2210a2448f4fff5ae1ddaa17e64ac8b",
+    "src/sentiment_project/models/lstm.py": "9db381c0db57eea0af72948cf5db501bba0944096ef4bbf9448cc860ca862afe",
+    "src/sentiment_project/evaluation/learning_curve.py": "12d6688b062bb4ec9a88d62a3a8126a63c7e5f5feadbb5151988ab2b43887557"
+  },
+  "configs": [
+    {
+      "name": "original",
+      "embedding_size": 32,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "emb64",
+      "embedding_size": 64,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "emb128",
+      "embedding_size": 128,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "hidden128",
+      "embedding_size": 64,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "hidden256",
+      "embedding_size": 128,
+      "hidden_size": 256,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm64",
+      "embedding_size": 64,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm128",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm128_drop",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.3,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm128_lr_low",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.2,
+      "learning_rate": 0.0005
+    },
+    {
+      "name": "bilstm128_lr_high",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.2,
+      "learning_rate": 0.002
+    },
+    {
+      "name": "stacked128",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": false,
+      "dropout": 0.3,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "stacked_bilstm128",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": true,
+      "dropout": 0.3,
+      "learning_rate": 0.001
+    }
+  ],
+  "test_scored": false,
+  "winner": {
+    "name": "emb128",
+    "embedding_size": 128,
+    "hidden_size": 64,
+    "num_layers": 1,
+    "bidirectional": false,
+    "dropout": 0.0,
+    "learning_rate": 0.001,
+    "mean_val_accuracy": 0.7814,
+    "sd_val_accuracy": 0.007385797181076681,
+    "mean_val_macro_f1": 0.7814,
+    "sd_val_macro_f1": 0.007385797181076681,
+    "mean_train_seconds": 47.14
+  },
+  "finished_utc": "2026-12-01T01:49:44.218289+00:00",
+  "elapsed_seconds": 4139.865697591915,
+  "completed_runs": 60
+}

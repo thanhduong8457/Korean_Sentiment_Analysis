@@ -14,7 +14,7 @@ Accuracy and macro-F1 are reported on validation. The baseline uses all 8,000 tr
 
 The full learning curve uses balanced nested subsets of 500, 1,000, 2,000, 4,000, and 8,000 reviews under five seeds (2028--2032). The Transformer uses the same subsets and validation reviews, producing 25 configurations per neural model. Training ran under Python 3.12 and PyTorch 2.14.1 on an NVIDIA GeForce RTX 5060 Ti with 8.15\,GiB memory, CUDA 13.2, mixed precision for BERT, and 16 logical CPU threads. An explicit final-evaluation command checks split and code hashes before scoring the held-out test once. Lexical negation and contrast flags are defined before test scoring; overlapping groups are descriptive and their sample counts are reported.
 
-The later LSTM tuning experiment uses the same fixed 8,000 training and 2,000 validation reviews, five verification seeds, 20-epoch limit, and RTX 5060 Ti. The single-seed screen and five-seed verification are stored in a separate result directory with split hashes and checkpoints. It does not alter or score the 2,000-review held-out test.
+The later LSTM tuning experiments use the same fixed 8,000 training and 2,000 validation reviews, five verification seeds, 20-epoch limit, and RTX 5060 Ti. The initial single-seed screen and top-three verification and the subsequent all-configuration verification occupy separate result directories with split and code hashes and checkpoints. Neither experiment scores the 2,000-review held-out test.
 
 For each training size $n$ and seed $s$, we define the validation performance gap as
 \begin{equation}

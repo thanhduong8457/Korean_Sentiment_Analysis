@@ -1,0 +1,165 @@
+{
+  "status": "complete_validation_only",
+  "scope": "validation-only LSTM tuning; held-out test not scored",
+  "device": "cuda",
+  "torch": "2.14.1+cu132",
+  "python": "3.12.16",
+  "runtime": {
+    "accelerator": "NVIDIA GeForce RTX 5060 Ti",
+    "cuda_runtime": "13.2"
+  },
+  "epochs": 20,
+  "batch_size": 32,
+  "screen_seed": 2028,
+  "verification_seeds": [
+    2028,
+    2029,
+    2030,
+    2031,
+    2032
+  ],
+  "finalist_count": 3,
+  "baseline_val_accuracy": 0.818,
+  "baseline_val_macro_f1": 0.8179883512544803,
+  "split_sha256": {
+    "train": "5e4acf323e8d3c970a81da4fae23efa137b41da680bb49aecf33f81beb922beb",
+    "validation": "fc1ea0baef43e600fda3ef414efffefddd1a557dbbc4e45031563e2602920710",
+    "test": "55f1bcc4c62fd10553cc77961ec8ef09330c6b2df3118142f6ab64b42725ee53"
+  },
+  "code_sha256_post_run": {
+    "src/sentiment_project/evaluation/lstm_tuning.py": "8505316a7f6401cd75db5de987d25fa1c2210a2448f4fff5ae1ddaa17e64ac8b",
+    "src/sentiment_project/models/lstm.py": "9db381c0db57eea0af72948cf5db501bba0944096ef4bbf9448cc860ca862afe"
+  },
+  "code_hash_note": "Hashes were added immediately after completion; the only subsequent tuning-runner change records future provenance metadata and does not alter model training.",
+  "search_configs": [
+    {
+      "name": "original",
+      "embedding_size": 32,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "emb64",
+      "embedding_size": 64,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "emb128",
+      "embedding_size": 128,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "hidden128",
+      "embedding_size": 64,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "hidden256",
+      "embedding_size": 128,
+      "hidden_size": 256,
+      "num_layers": 1,
+      "bidirectional": false,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm64",
+      "embedding_size": 64,
+      "hidden_size": 64,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm128",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.0,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm128_drop",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.3,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "bilstm128_lr_low",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.2,
+      "learning_rate": 0.0005
+    },
+    {
+      "name": "bilstm128_lr_high",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 1,
+      "bidirectional": true,
+      "dropout": 0.2,
+      "learning_rate": 0.002
+    },
+    {
+      "name": "stacked128",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": false,
+      "dropout": 0.3,
+      "learning_rate": 0.001
+    },
+    {
+      "name": "stacked_bilstm128",
+      "embedding_size": 128,
+      "hidden_size": 128,
+      "num_layers": 2,
+      "bidirectional": true,
+      "dropout": 0.3,
+      "learning_rate": 0.001
+    }
+  ],
+  "finalists": [
+    "emb64",
+    "stacked128",
+    "bilstm128_lr_high"
+  ],
+  "winner": {
+    "name": "stacked128",
+    "embedding_size": 128,
+    "hidden_size": 128,
+    "num_layers": 2,
+    "bidirectional": false,
+    "dropout": 0.3,
+    "learning_rate": 0.001,
+    "mean_val_accuracy": 0.7792,
+    "sd_val_accuracy": 0.0030536862969205167,
+    "mean_val_macro_f1": 0.77898,
+    "sd_val_macro_f1": 0.0029953296980466363,
+    "mean_train_seconds": 79.32
+  },
+  "winner_beats_baseline_mean": false,
+  "test_scored": false
+}

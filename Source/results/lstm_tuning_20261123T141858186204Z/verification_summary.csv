@@ -1,0 +1,4 @@
+name,embedding_size,hidden_size,num_layers,bidirectional,dropout,learning_rate,mean_val_accuracy,sd_val_accuracy,mean_val_macro_f1,sd_val_macro_f1,mean_train_seconds
+stacked128,128,128,2,False,0.3,0.001,0.7792,0.0030536862969205167,0.77898,0.0029953296980466363,79.32
+emb64,64,64,1,False,0.0,0.001,0.7755,0.006547900426854406,0.77522,0.006495921797558855,45.48
+bilstm128_lr_high,128,128,1,True,0.2,0.002,0.7742,0.0038013155617496633,0.7742,0.0038013155617496633,72.66
